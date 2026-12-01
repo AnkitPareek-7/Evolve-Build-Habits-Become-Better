@@ -28,11 +28,14 @@ No sign-up, no install, no server. Open the link and start tracking.
 | **Weekly Progress** | How well you did this week compared with your goal. Use the arrows to check other weeks. |
 | **Monthly Progress** | How much of your goal you hit across the whole month. |
 | **Consistency** | How steady you've been since you started the habit. |
-| **Your Target Streak** | How close you are to your target number of days in a row. Set the target yourself. |
+| **Your Target Progress** | How much you did over the last number of days you choose (21 by default). Type a number, press **Go**, and each habit gets its own bar. |
 
-### Streaks that make sense
-- For an everyday habit, one missed day breaks the streak.
-- For a habit like "3× a week", rest days are fine. You can skip the days you planned to skip and your streak stays alive.
+### Target progress, in plain numbers
+- Pick any number of days from 1 to 365, for example 21.
+- Each habit's bar is **ticked days ÷ days scheduled** in your last 21 days, ending today.
+- Example: an everyday habit ticked on 18 of the last 21 days scores 18 ÷ 21 = **85.7%**.
+- Rest days (days you didn't schedule the habit) are not counted, so a "3× a week" habit isn't punished for its days off.
+- Days before you started tracking count as not done, so a new habit shows how far along it is towards the target.
 
 ### Three themes
 Switch between **Zestia** (dark and neon), **Azura** (light blue) and **Galaxia** (cosmic purple) with the theme switch at the top.
@@ -87,7 +90,7 @@ src/
   js/
     main.js           Starts everything, handles midnight rollover and multi-tab sync
     config.js         Shared settings, helpers and safe storage functions
-    habits.js         Habit grid, charts, streaks, edit and delete
+    habits.js         Habit grid, charts, target progress, edit and delete
     todos.js          Daily to-do list
     theme.js          Theme switching
     effects.js        Undo message and celebration animations

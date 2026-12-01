@@ -3,17 +3,26 @@
 /*
  * --text-dim is raised from 40% to 60% white for AA contrast on the dark default theme
  * (Azura defines its own value with higher specificity, so it is unaffected).
- * --sticky-bg gives the frozen habit-name column an opaque background on narrow screens.
+ * Month grid sizes: habit-name column width and the shared row height of the two grid tables.
  */
-:root { --text-dim: rgba(255, 255, 255, 0.6); --sticky-bg: #0c1412; }
-:root[data-theme="azura"] { --sticky-bg: #a9e2f0; }
+:root { --text-dim: rgba(255, 255, 255, 0.6); --names-w: 330px; --row-h: 34px; }
 
 /* Month Grid: compact, GitHub-style boxes */
-.scroll { overflow-x: auto; }
-#grid { width: auto; margin: 0 auto; border-collapse: collapse; }
-#grid th, #grid td { padding: 3px 1px; text-align: center; }
+/* Habit names (left, fixed) and day boxes (right, scrolls sideways) are two tables with identical row heights,
+   so nothing ever slides underneath the names and no background patch is needed. */
+.grid-wrap { display: flex; align-items: flex-start; justify-content: center; }
+.grid-wrap[hidden] { display: none; }
+.scroll { flex: 0 1 auto; min-width: 0; overflow-x: auto; }
+#gridNames { flex: none; width: var(--names-w); table-layout: fixed; border-collapse: collapse; }
+#grid { border-collapse: collapse; }
+#gridNames th, #gridNames td, #grid th, #grid td { padding: 3px 1px; text-align: center; box-sizing: border-box; }
+.r-wk { height: 28px; }
+.r-day { height: 40px; }
+.r-habit { height: var(--row-h); }
+.grid-empty { margin: 4px 0 0; padding: 28px 12px; text-align: center; font-size: 14px; color: var(--text-mid); }
+#gridNames th { font-size: 11px; font-weight: 600; color: var(--text-dim); }
 #grid th { font-size: 11px; font-weight: 600; color: var(--text-dim); }
-#grid .sub-heading {
+#gridNames .sub-heading {
   font-size: 13px; font-weight: 700;
   color: var(--accent-text); padding-bottom: 6px;
 }
@@ -31,21 +40,14 @@
 #grid td.locked .check { opacity: 0.12; }
 .card-note { margin: 6px 0 0; text-align: center; font-size: 12px; line-height: 1.4; color: var(--text-dim); }
 
-#grid th:first-child, #grid .name {
-  position: sticky; left: 0; z-index: 1;
-  background: transparent; min-width: 330px;
-  text-align: left; padding-right: 16px;
+#gridNames .name {
+  text-align: left; padding-right: 12px;
   /* Vertical divider between the habit column and the checkbox section */
   box-shadow: inset -1px 0 0 var(--line);
 }
+#gridNames th:first-child { box-shadow: inset -1px 0 0 var(--line); }
 /* "Habits" label is centred over the name column */
-#grid th.sub-heading { text-align: center; padding-right: 0; }
-/* When the grid scrolls sideways, keep the frozen name column opaque so ticks don't show through */
-@media (max-width: 1260px) {
-  #grid th:first-child, #grid .name { background: var(--sticky-bg); }
-}
-/* Empty state when there are no habits */
-#grid td.empty { padding: 28px 12px; text-align: left; font-size: 14px; color: var(--text-mid); }
+#gridNames th.sub-heading { text-align: center; padding-right: 12px; }
 
 /* Habit name cell: scheduled weekdays (M W F) on the left, name next to them */
 .name-row { display: flex; align-items: center; gap: 10px; }
@@ -116,6 +118,7 @@ td.celebrate::after, .todo-item.celebrate::after {
 .week-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
 .week-label { min-width: 145px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text-mid); }
 .chart { display: flex; gap: 18px; margin-top: 24px; }
+@media (max-width: 560px) { .chart { gap: 10px; } }
 .charts .chart { margin-top: auto; padding-top: 24px; }
 .chart-empty { width: 100%; margin: 0; padding: 56px 12px; text-align: center; font-size: 13px; color: var(--text-dim); }
 .group { flex: 1; min-width: 0; text-align: center; }
@@ -174,7 +177,7 @@ td.celebrate::after, .todo-item.celebrate::after {
 .todo-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
 .todo-date { min-width: 190px; text-align: center; font-size: 14px; color: var(--text-mid); }
 .todo-form { display: flex; gap: 8px; margin-top: 14px; justify-content: center; }
-.todo-form input { flex: 1; max-width: 400px; }
+.todo-form input { flex: 1; min-width: 0; max-width: 400px; }
 .todo-list { list-style: none; margin: 16px 0 0; padding: 0; }
 .todo-item {
   display: flex; align-items: center; gap: 12px;
@@ -297,8 +300,58 @@ td.celebrate::after, .todo-item.celebrate::after {
 }
 #deleteBtn:focus-visible { outline-color: var(--delete-hover); }
 
+/*
+ * Tablets and phones.
+ * 1240px and below the day boxes can scroll sideways, so the habit-name column gets compact
+ * (name on top, weekday letters underneath) and the rows get a little taller.
+ */
+.scroll-hint { display: none; margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--text-dim); }
+@media (max-width: 1240px) {
+  :root { --names-w: 150px; --row-h: 48px; }
+  .scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .name-row { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
+  .tag { max-width: none; width: 100%; padding-left: 14px; }
+  .goal { width: auto; padding-left: 14px; text-align: left; font-size: 10px; letter-spacing: 1px; }
+  .goal:empty { display: none; }
+}
+@media (max-width: 1100px) {
+  .scroll-hint { display: block; }
+}
 @media (max-width: 760px) {
-  .charts { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { padding: 16px; }
+  main { padding: 16px 14px 48px; }
+}
+@media (max-width: 560px) {
+  :root { --names-w: 118px; }
+  #gridNames .name, #gridNames th.sub-heading { padding-right: 6px; }
+  .tag { padding-left: 12px; font-size: 12.5px; }
+  .goal { padding-left: 12px; }
+  .tag::before { left: 0; }
+  /* Header: month switcher on top, the four actions in a tidy grid below */
+  .card-head { flex-direction: column; align-items: stretch; }
+  .month-nav { justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
+  #monthLabel { min-width: 0; flex: 1; }
+  .head-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .head-actions #trackBtn { grid-column: 1 / -1; }
+  .head-actions .rename-btn, .head-actions .add { width: 100%; min-height: 40px; padding-left: 8px; padding-right: 8px; }
+  .week-label, .todo-date { min-width: 0; flex: 1; }
+  .todo-nav, .week-nav { justify-content: space-between; }
+  .todo-form input { max-width: none; }
+  .todo-item { padding: 10px 12px; gap: 10px; }
+  .target-controls { gap: 8px; }
+  .dialog-box { padding: 18px; }
+  .day-picker { gap: 4px; }
+  .toast { bottom: 16px; }
+}
+@media (pointer: coarse) and (min-width: 1241px) { :root { --row-h: 38px; } }
+/* Touch screens: bigger tick boxes and buttons (the grid still scrolls sideways) */
+@media (pointer: coarse) {
+  #grid th, #grid td { padding-left: 2px; padding-right: 2px; }
+  .check { width: 26px; height: 26px; }
+  .todo-check { width: 24px; height: 24px; min-width: 24px; }
+  .rename-btn, .go-btn, .todo-delete { min-height: 38px; }
+  .arrow-btn { min-width: 42px; }
 }
 
 /*

@@ -1,10 +1,10 @@
-/* Habit tracker: month grid, 2x2 progress charts, target streak, tracking day and add / edit / delete dialogs */
+/* Habit tracker: month grid, 2x2 progress charts, target progress, tracking day and add / edit / delete dialogs */
 import {
   $, COLORS, DAY_NAMES, NAME_MAX, STORAGE_KEY, TARGET_DEFAULT, TARGET_KEY, TARGET_MAX, TRACK_KEY, WEEK, WEEK_ORDER,
   esc, fmt, isRealDate, keyOf, lsGet, lsRemove, lsSet, pad, parseKey, pct, todayDate
 } from './config.js';
 import { fitDays, loadHabits, loadTrackStart, makeHabit, sortDays } from './habit-data.js';
-import { cellState, rangeStats, startOf, streakOf } from './stats.js';
+import { cellState, rangeStats, startOf, windowStats } from './stats.js';
 import { paletteFor } from './theme.js';
 import { showUndo, triggerAnim } from './effects.js';
 
@@ -189,11 +189,22 @@ function renderCharts(c, celebrate = false) {
   drawChart('consistency', consistency, celebrate);
 }
 
-function renderTargetStreak(celebrate = false) {
-  const today = todayDate();
-  drawChart('targetStreak', shownHabits().map((h) => {
-    const streak = streakOf(h, trackStart, today), progress = pct(streak, targetDays);
-    return { label: h.name, bars: [{ v: Math.min(progress, 100), c: h.color, g: h.grad, t: `${h.name}: ${streak} of ${targetDays} days (${fmt(progress)})` }] };
+/*
+ * Target Progress: for the number of days the user chose (default 21), ticked days / scheduled days in the last
+ * that-many days, ending today. Everyday habit, 18 ticks in 21 days = 18 / 21 = 85.7%.
+ */
+function renderTargetProgress(celebrate = false) {
+  const today = todayDate(), todayKey = keyOf(today);
+  const span = `${targetDays} day${targetDays === 1 ? '' : 's'}`;
+  $('targetNote').textContent = `Ticked days out of the days scheduled in your last ${span}, up to today. Rest days aren’t counted.`;
+  drawChart('targetProgress', shownHabits().map((h) => {
+    const startKey = startOf(h, trackStart);
+    const k = windowStats(h, today, targetDays, startKey);
+    const bar = (v, l, t) => ({ label: h.name, bars: [{ v, l, c: h.color, g: h.grad, t: `${h.name}: ${t}` }] });
+    if (startKey > todayKey) return bar(0, '–', `counts from ${longDate(startKey)}`);
+    if (!k.planned) return bar(0, '–', `no scheduled days in the last ${span}`);
+    const v = Math.min(100, pct(k.done, k.planned));
+    return bar(v, undefined, `${k.done} of ${k.planned} scheduled days in the last ${span} (${fmt(v)})`);
   }), celebrate);
 }
 
@@ -201,7 +212,7 @@ export function renderHabits(celebrate = false) {
   const c = calendar();
   renderGrid(c);
   renderCharts(c, celebrate);
-  renderTargetStreak(celebrate);
+  renderTargetProgress(celebrate);
 }
 
 export function onHabitsDayRollover(today, monthDelta) {
@@ -302,7 +313,7 @@ export function initHabits() {
     save();
     const c = calendar();
     renderCharts(c, checked);
-    renderTargetStreak(checked);
+    renderTargetProgress(checked);
   });
 
   /* Add a Habit */
@@ -338,7 +349,7 @@ export function initHabits() {
     targetDays = clampTarget(val);
     $('targetInput').value = targetDays;
     lsSet(TARGET_KEY, targetDays);
-    renderTargetStreak(true);
+    renderTargetProgress(true);
   });
 
   /* Edit / Delete */

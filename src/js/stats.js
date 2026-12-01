@@ -7,7 +7,7 @@
  *   done  = ticked days
  *
  * The user can also set one global "tracking day". Every habit then counts from that day, and the boxes before it are locked.
- * Only scheduled days are ever counted, so rest days never lower a score or break a streak.
+ * Only scheduled days are ever counted, so rest days never lower a score.
  */
 import { keyOf } from './config.js';
 
@@ -49,24 +49,23 @@ export function rangeStats(h, from, to, startKey, pendingKey) {
 }
 
 /*
- * Current streak in days: from the first day of the unbroken run to the latest completed scheduled day.
- *  - a scheduled day that was missed ends the run;
- *  - rest days neither break nor start it, but count as days inside the run;
- *  - today being scheduled but not ticked yet does not end the run;
- *  - nothing before the habit's start (or the tracking day) counts.
+ * Target progress over a fixed window of days (used by the "Your Target Progress" card).
+ * Window = the `days` days that end on `today`, e.g. 21 days = today and the 20 days before it.
+ *   planned = every scheduled day in the window, so it is exactly `days` for an everyday habit
+ *   done    = ticked scheduled days in the window that are on or after startKey
+ * Days before startKey (the tracking day, or the habit's own start) still sit in the window but count as not done,
+ * so a brand-new habit shows its real progress towards the target (e.g. 3 ticks in a 21-day window = 3 of 21).
+ * Rest days are not in `planned`, so a habit with a lighter schedule is not held to a daily standard.
  */
-export function streakOf(h, trackStart, today) {
-  const start = startOf(h, trackStart);
-  const day = midnight(today);
-  let latest = -1, earliest = -1;
-  for (let i = 0; i < 3660; i++) {
-    const key = keyOf(day);
-    if (key < start) break;
-    if (h.days.includes(day.getDay())) {
-      if (h.done[key]) { if (latest < 0) latest = i; earliest = i; }
-      else if (i > 0) break;
-    }
-    day.setDate(day.getDate() - 1);
+export function windowStats(h, today, days, startKey) {
+  const end = midnight(today);
+  let planned = 0, done = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+    if (!h.days.includes(d.getDay())) continue;
+    planned++;
+    const key = keyOf(d);
+    if (h.done[key] && key >= startKey) done++;
   }
-  return latest < 0 ? 0 : earliest - latest + 1;
+  return { planned, done };
 }

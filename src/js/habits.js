@@ -78,15 +78,29 @@ function renderTrackInfo() {
       : `Tracking from ${longDate(trackStart)}. Earlier boxes are locked and every chart counts from this day.`;
 }
 
+/* On narrow screens the grid scrolls sideways: when a month is shown, bring today's column into view (other months start at day 1). */
+let lastGridMonth = '';
+function focusGridColumn(c) {
+  const month = `${c.y}-${c.m}`;
+  if ($('gridWrap').hidden || month === lastGridMonth) return;
+  lastGridMonth = month;
+  const box = $('grid').parentElement, today = $('grid').querySelector('th.today');
+  if (!today || box.scrollWidth <= box.clientWidth) { box.scrollLeft = 0; return; }
+  box.scrollLeft = Math.max(0, today.offsetLeft - (box.clientWidth - today.offsetWidth) / 2);
+}
+
 function renderGrid(c) {
   const today = todayDate();
   const days = Array.from({ length: c.n }, (_, i) => i + 1);
   const weeks = Math.ceil(c.n / 7);
   const wstart = (d) => (d % 7 === 1 ? 'wstart' : '');
 
-  let html = '<tr><th class="sub-heading">Habits</th>';
+  /* Two tables side by side: habit names stay put on the left, the day boxes scroll sideways on the right.
+     Rows line up because both tables use the same fixed row heights (.r-wk / .r-day / .r-habit). */
+  let names = '<tr class="r-wk"><th class="sub-heading">Habits</th></tr><tr class="r-day"><th></th></tr>';
+  let html = '<tr class="r-wk">';
   for (let w = 0; w < weeks; w++) html += `<th class="wk wstart" colspan="${Math.min(7, c.n - w * 7)}">Week ${w + 1}</th>`;
-  html += '</tr><tr><th></th>' + days.map((d) => {
+  html += '</tr><tr class="r-day">' + days.map((d) => {
     const name = DAY_NAMES[new Date(c.y, c.m, d).getDay()], key = dayKey(c, d);
     const cls = [wstart(d), d === c.today ? 'today' : '', trackStart && key < trackStart ? 'before' : '', key === trackStart ? 'tstart' : ''].filter(Boolean).join(' ');
     const title = key === trackStart ? `${name}: tracking starts here` : name;
@@ -95,9 +109,12 @@ function renderGrid(c) {
   }).join('') + '</tr>';
 
   const hs = shownHabits();
-  html += hs.length ? hs.map((h) => {
+  names += hs.map((h) => {
     const partial = h.days.length < 7;
-    return `<tr style="--c:${h.color};--cg:${h.grad}"><td class="name"><div class="name-row"><span class="tag">${esc(h.name)}</span><span class="goal"${partial ? ` title="${h.days.map(abbr).join(', ')}"` : ''}>${partial ? h.days.map(letter).join(' ') : ''}</span></div></td>` +
+    return `<tr class="r-habit" style="--c:${h.color};--cg:${h.grad}"><td class="name"><div class="name-row"><span class="tag">${esc(h.name)}</span><span class="goal"${partial ? ` title="${h.days.map(abbr).join(', ')}"` : ''}>${partial ? h.days.map(letter).join(' ') : ''}</span></div></td></tr>`;
+  }).join('');
+  html += hs.map((h) => {
+    return `<tr class="r-habit" style="--c:${h.color};--cg:${h.grad}">` +
     days.map((d) => {
       const key = dayKey(c, d);
       const state = cellState(h, new Date(c.y, c.m, d), trackStart, today);
@@ -105,9 +122,13 @@ function renderGrid(c) {
       const cls = [wstart(d), state === 'rest' ? 'rest' : '', state === 'locked' ? 'locked' : '', key === trackStart ? 'tstart' : ''].filter(Boolean).join(' ');
       return `<td class="${cls}"${CELL_NOTE[state] ? ` title="${CELL_NOTE[state]}"` : ''}><input type="checkbox" class="check" data-id="${h.id}" data-key="${key}" ${h.done[key] ? 'checked' : ''} ${off ? 'disabled' : ''} aria-label="${esc(h.name)} ${key}"></td>`;
     }).join('') + '</tr>';
-  }).join('') : `<tr><td class="empty" colspan="${c.n + 1}">No habits yet. Press “Add a Habit” to create your first one.</td></tr>`;
+  }).join('');
 
+  $('gridNames').innerHTML = names;
   $('grid').innerHTML = html;
+  $('gridWrap').hidden = !hs.length;
+  $('gridEmpty').hidden = hs.length > 0;
+  focusGridColumn(c);
   $('monthLabel').textContent = c.d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   renderTrackInfo();
 }

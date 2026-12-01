@@ -74,7 +74,12 @@
         </div>
       </div>
       <p id="trackInfo" class="track-info" role="status"></p>
-      <div class="scroll"><table id="grid"></table></div>
+      <div class="grid-wrap" id="gridWrap">
+        <table id="gridNames" aria-hidden="true"></table>
+        <div class="scroll"><table id="grid"></table></div>
+      </div>
+      <p id="gridEmpty" class="grid-empty" hidden>No habits yet. Press &ldquo;Add a Habit&rdquo; to create your first one.</p>
+      <p class="scroll-hint">Swipe sideways to see every day of the month.</p>
     </section>
 
     <section class="charts">

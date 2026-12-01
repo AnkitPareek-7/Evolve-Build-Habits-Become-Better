@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Evolve is a simple habit tracker with a monthly grid, progress charts and target streaks." />
+  <meta name="description" content="Evolve is a simple habit tracker with a monthly grid, progress charts and a custom-days target progress." />
   <title>Evolve</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300ffc8'/%3E%3Cstop offset='1' stop-color='%23b4ff00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='900' text-anchor='middle' fill='url(%23g)'%3EE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -99,14 +99,14 @@
         <div id="consistency" class="chart"></div>
       </div>
       <div class="card">
-        <h2>Your Target Streak</h2>
-        <p class="card-note">Days in a row on schedule. Rest days don&rsquo;t break a streak; a missed scheduled day does.</p>
+        <h2>Your Target Progress</h2>
+        <p id="targetNote" class="card-note">Ticked days out of the days scheduled in your last 21 days, up to today. Rest days aren&rsquo;t counted.</p>
         <div class="target-controls">
           <label for="targetInput">Set Target (days):</label>
           <input type="number" id="targetInput" min="1" max="365" value="21" />
           <button id="targetGoBtn" class="go-btn">Go</button>
         </div>
-        <div id="targetStreak" class="chart"></div>
+        <div id="targetProgress" class="chart"></div>
       </div>
     </section>
   </main>
@@ -133,8 +133,8 @@
           <dd>Ticked days divided by all scheduled days in the month shown.</dd>
           <dt>Consistency</dt>
           <dd>Ticked days divided by every scheduled day since you started (your tracking day, or the day the habit was added), up to today. Today is not held against you until you tick it.</dd>
-          <dt>Your Target Streak</dt>
-          <dd>The number of days in a row you have kept to the schedule, compared with your target (1 to 365 days, default 21). Rest days do not break a streak; a missed scheduled day does.</dd>
+          <dt>Your Target Progress</dt>
+          <dd>Type a number of days (1 to 365, default 21) and press Go. Each bar shows ticked days divided by the days scheduled in your last that-many days, up to today. For an everyday habit with a 21-day target, 18 ticked days score 18 &divide; 21 = 85.7%. Rest days aren&rsquo;t counted, and days before your start (the tracking day, or the day the habit was added) count as not done. The window moves forward each day, so older ticks drop out of it.</dd>
           <dt>A dash (&ndash;) on a bar</dt>
           <dd>There is nothing to measure yet: no scheduled days in that period, or tracking has not started.</dd>
         </dl>

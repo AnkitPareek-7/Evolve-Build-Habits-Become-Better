@@ -164,7 +164,7 @@ td.celebrate::after, .todo-item.celebrate::after {
   45%      { transform: translateX(-50%) scale(1.24); color: var(--accent-text); font-weight: 700; }
 }
 
-/* Target Streak */
+/* Target Progress */
 .target-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
 .target-controls label { font-size: 14px; color: var(--text-mid); }
 #targetInput { width: 80px; padding: 8px 10px; text-align: center; }

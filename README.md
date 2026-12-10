@@ -16,6 +16,18 @@ No sign-up, no install, no server. Open the link and start tracking.
 - Go back to earlier days to see what you completed.
 - Removed a task by mistake? Press **Undo**.
 
+### To-Do Stats
+The to-do card has two sections: a smaller one for the day's list, and a bigger one that tracks your tasks over time.
+
+| Stat | What it tells you |
+|---|---|
+| **Last recorded day** | The latest day you added tasks, and how many of them you ticked. |
+| **Monthly completion** | Ticked tasks ÷ recorded tasks for the month. |
+| **Tasks this month / this week** | How many tasks you have recorded so far. |
+| **Weekly completion** | One bar per week of the month (Week 1 = days 1–7, like the habit charts), with its rate and task count. |
+
+Days with no tasks are not counted, so a day off never lowers your score. Use **Prev** and **Next** in the stats to look at earlier months.
+
 ### Habit Tracker
 - Add habits and choose how often you want to do each one, from **everyday** to **once a week**.
 - A monthly grid shows every day. Tick a box when you've done the habit.
@@ -91,7 +103,8 @@ src/
     main.js           Starts everything, handles midnight rollover and multi-tab sync
     config.js         Shared settings, helpers and safe storage functions
     habits.js         Habit grid, charts, target progress, edit and delete
-    todos.js          Daily to-do list
+    todos.js          Daily to-do list and its stats section
+    todo-stats.js     To-do statistics (plain functions, easy to test)
     theme.js          Theme switching
     effects.js        Undo message and celebration animations
   styles/

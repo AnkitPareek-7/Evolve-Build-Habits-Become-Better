@@ -45,18 +45,37 @@
     </header>
 
     <section class="card todo-card">
-      <h2>Daily To-Do List</h2>
-      <div class="todo-nav">
-        <button class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
-        <span id="todoDateLabel" class="todo-date"></span>
-        <button class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+      <div class="todo-split">
+        <!-- Smaller section: the to-do list for one day -->
+        <div class="todo-today">
+          <h2>Daily To-Do List</h2>
+          <div class="todo-nav">
+            <button class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
+            <span id="todoDateLabel" class="todo-date"></span>
+            <button class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+          </div>
+          <form id="todoForm" class="todo-form">
+            <input id="todoInput" placeholder="Add a task…" maxlength="50" aria-label="New task" required />
+            <button class="add" title="Add task" aria-label="Add task">Add</button>
+          </form>
+          <ul id="todoList" class="todo-list"></ul>
+          <div id="todoProgress" class="todo-progress"></div>
+        </div>
+
+        <!-- Bigger section: statistics for the month -->
+        <div class="todo-stats">
+          <h2>To-Do Stats</h2>
+          <div class="todo-nav">
+            <button class="rename-btn" id="todoStatsPrevBtn" title="Previous month">Prev</button>
+            <span id="todoStatsLabel" class="todo-date"></span>
+            <button class="rename-btn" id="todoStatsNextBtn" title="Next month">Next</button>
+          </div>
+          <div id="todoTiles" class="stat-tiles"></div>
+          <h3 class="stats-sub">Weekly completion</h3>
+          <ul id="todoWeeks" class="week-rows"></ul>
+          <p class="card-note">Completion = tasks ticked &divide; tasks recorded. Days with no tasks are not counted, and weeks follow the habit charts (Week 1 = days 1&ndash;7).</p>
+        </div>
       </div>
-      <form id="todoForm" class="todo-form">
-        <input id="todoInput" placeholder="Add a task…" maxlength="50" aria-label="New task" required />
-        <button class="add" title="Add task" aria-label="Add task">Add</button>
-      </form>
-      <ul id="todoList" class="todo-list"></ul>
-      <div id="todoProgress" class="todo-progress"></div>
     </section>
 
     <section class="card">
@@ -122,7 +141,7 @@
       <div class="info-body">
         <h3>Features</h3>
         <ul>
-          <li><strong>Daily To-Do List</strong>: add tasks (up to 50 characters) for any day, tick them off and remove them (with Undo). Use Prev and Next to look at earlier days. A progress bar shows how much of the day is done.</li>
+          <li><strong>Daily To-Do List</strong>: add tasks (up to 50 characters) for any day, tick them off and remove them (with Undo). Use Prev and Next to look at earlier days. A progress bar shows how much of the day is done. Beside the list, the To-Do Stats section tracks your tasks over time.</li>
           <li><strong>Monthly habit grid</strong>: one row per habit, one box per day. Ticking a box fills it with the habit&rsquo;s colour. Use Prev and Next to move between months.</li>
           <li><strong>Add, Edit and Delete habits</strong>: give each habit a name (up to 30 characters) and choose its weekdays. The letters left of the name (for example M W F) show its scheduled days. Deleting a habit can be undone.</li>
           <li><strong>Rest days and locked boxes</strong>: boxes are open only on a habit&rsquo;s scheduled days. Other weekdays are faded rest days, and future days stay locked.</li>
@@ -140,8 +159,14 @@
           <dd>Ticked days divided by every scheduled day since you started (your tracking day, or the day the habit was added), up to today. Today is not held against you until you tick it.</dd>
           <dt>Your Target Progress</dt>
           <dd>Type a number of days (1 to 365, default 21) and press Go. Each bar shows ticked days divided by the days scheduled in your last that-many days, up to today. For an everyday habit with a 21-day target, 18 ticked days score 18 &divide; 21 = 85.7%. Rest days aren&rsquo;t counted, and days before your start (the tracking day, or the day the habit was added) count as not done. The window moves forward each day, so older ticks drop out of it.</dd>
+          <dt>To-Do Stats: last recorded day</dt>
+          <dd>The most recent day on which you added at least one task, with how many of that day&rsquo;s tasks you ticked.</dd>
+          <dt>To-Do Stats: completion rate</dt>
+          <dd>Ticked tasks divided by recorded tasks. 9 tasks recorded and 7 ticked is 7 &divide; 9 = 77.8%. Days with no tasks are not counted. It is shown for the whole month and for each week, where Week 1 is days 1&ndash;7 of the month, Week 2 is days 8&ndash;14, and so on, the same as the habit charts. Use Prev and Next to look at other months.</dd>
+          <dt>To-Do Stats: tasks recorded</dt>
+          <dd>How many tasks you have added so far this week and this month (all tasks you added, ticked or not). Days after today are never counted.</dd>
           <dt>A dash (&ndash;) on a bar</dt>
-          <dd>There is nothing to measure yet: no scheduled days in that period, or tracking has not started.</dd>
+          <dd>There is nothing to measure yet: no scheduled days in that period, tracking has not started, or (for to-do stats) no tasks were recorded.</dd>
         </dl>
       </div>
       <div class="dialog-actions">

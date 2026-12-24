@@ -49,7 +49,7 @@
 /* "Habits" label is centred over the name column */
 #gridNames th.sub-heading { text-align: center; padding-right: 12px; }
 
-/* Habit name cell: scheduled weekdays (M W F) on the left, name next to them */
+/* Habit name cell: name with curved left accent & soft transparent gradient, scheduled weekdays on the right */
 .name-row { display: flex; align-items: center; gap: 10px; }
 .goal {
   flex: none; width: 66px; text-align: right;
@@ -58,23 +58,19 @@
 }
 .tag {
   position: relative; display: block; flex: 1; min-width: 0; max-width: 230px;
-  padding: 4px 0 4px 16px;
+  padding: 4px 8px 4px 11px;
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent) 0%, color-mix(in srgb, var(--c) 5%, transparent) 72%, transparent 100%);
+  box-shadow: inset 3.5px 0 0 var(--c);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: var(--tag-text, var(--c));
-  font-weight: 600; font-size: 13px; letter-spacing: 0.3px;
-}
-/* Habit colour indicator: identical pill in every theme */
-.tag::before {
-  content: '';
-  position: absolute; left: 2px; top: 50%;
-  width: 6px; height: 14px; margin-top: -7px;
-  border-radius: 3px; background: var(--c);
+  font-weight: 600; font-size: 13px; line-height: 1.35; letter-spacing: 0.3px;
 }
 #grid th .dn { display: block; }
 #grid th .dw { display: block; margin-top: 1px; font-size: 10px; font-weight: 500; opacity: 0.8; }
 
 /* Checkboxes: flat squares with no outline; ticking fills the box with the habit's colour */
-.check, .todo-check {
+.check {
   -webkit-appearance: none; appearance: none; margin: 0; border: 0;
   cursor: pointer; background: var(--check-bg);
   transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -84,9 +80,9 @@
 .check:disabled { opacity: 0.25; cursor: default; }
 
 /* Checkbox Congratulatory Pop & 6-Point Sparkle Burst */
-.check.celebrate, .todo-check.celebrate { animation: checkPop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-td.celebrate, .todo-item.celebrate { position: relative; }
-td.celebrate::after, .todo-item.celebrate::after {
+.check.celebrate { animation: checkPop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+td.celebrate { position: relative; }
+td.celebrate::after {
   content: '';
   position: absolute;
   top: 50%; left: 50%;
@@ -95,10 +91,9 @@ td.celebrate::after, .todo-item.celebrate::after {
   border-radius: 50%;
   pointer-events: none;
   z-index: 2;
-  --sc: var(--c, var(--tc, var(--accent)));
+  --sc: var(--c, var(--accent));
   animation: sparkleBurst 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.todo-item.celebrate::after { left: 24px; --sc: var(--tc, var(--accent)); }
 
 @keyframes checkPop {
   0%   { transform: scale(0.85); box-shadow: 0 0 0 0 var(--c, var(--tc, var(--accent))); }
@@ -173,32 +168,95 @@ td.celebrate::after, .todo-item.celebrate::after {
 #targetInput { width: 80px; padding: 8px 10px; text-align: center; }
 
 /*
- * Daily To-Do card (above the habit grid): date arrows, four small stat boxes, then the add form and the day's list.
+ * Daily Checklist card (above the habit grid): compact header with date nav, then split into
+ * full-row clickable checklist on the left and a tight 2x2 panel of bold stat numbers on the right.
  */
-.todo-card { margin-bottom: 26px; }
-.todo-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
-.todo-date { min-width: 170px; text-align: center; font-size: 14px; color: var(--text-mid); }
-.todo-form { display: flex; gap: 8px; margin-top: 14px; }
-.todo-form input { flex: 1; min-width: 0; }
-.todo-list { list-style: none; margin: 16px 0 0; padding: 0; }
-.todo-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 9px 12px; border-radius: 10px; margin-bottom: 6px;
-  background: var(--item-bg); border: 1px solid var(--item-border); transition: background 0.2s;
+.todo-card { margin-bottom: 24px; padding: 14px 18px; }
+.todo-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
 }
-.todo-item:hover { background: var(--item-bg-hover); }
-.todo-check { width: 20px; height: 20px; min-width: 20px; border-radius: 4px; }
-.todo-check:checked { background: var(--tcg, var(--tc)); box-shadow: var(--check-on-shadow, none); }
-.todo-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--text-soft); word-break: break-word; }
-.todo-text.done { text-decoration: line-through; opacity: 0.4; }
+.todo-head h2 { text-align: left; font-size: 1.05rem; letter-spacing: 0.01em; }
+.todo-nav { display: flex; align-items: center; gap: 8px; }
+.todo-nav .rename-btn { padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
+.todo-date { min-width: 165px; text-align: center; font-size: 12.5px; color: var(--text-mid); }
+
+.todo-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
+  gap: 18px;
+  margin-top: 11px;
+  align-items: start;
+}
+.todo-main { min-width: 0; }
+.todo-form { display: flex; gap: 8px; }
+.todo-form input { flex: 1; min-width: 0; height: 32px; padding: 5px 10px; font-size: 13.5px; border-radius: 8px; }
+.todo-form .add { height: 32px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+.todo-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.todo-item {
+  position: relative;
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 6px 0 0; border-radius: 9px; margin-bottom: 5px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 11%, transparent) 0%, var(--item-bg) 38%);
+  border: 1px solid var(--item-border);
+  border-left-width: 0;
+  box-shadow: inset 3.5px 0 0 var(--tc);
+  transition: background 0.2s, border-color 0.25s, box-shadow 0.25s;
+}
+.todo-item:last-child { margin-bottom: 0; }
+.todo-item:hover {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 17%, transparent) 0%, var(--item-bg-hover) 46%);
+}
+.todo-item.is-done {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 26%, transparent) 0%, color-mix(in srgb, var(--tc) 13%, transparent) 100%);
+  border-color: color-mix(in srgb, var(--tc) 50%, transparent);
+  box-shadow: inset 4.5px 0 0 var(--tc), 0 0 14px color-mix(in srgb, var(--tc) 24%, transparent), inset 0 0 16px color-mix(in srgb, var(--tc) 10%, transparent);
+}
+.todo-item.is-done:hover {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 32%, transparent) 0%, color-mix(in srgb, var(--tc) 17%, transparent) 100%);
+}
+.todo-item:has(.todo-check:focus-visible) {
+  outline: 2px solid var(--tc, var(--accent));
+  outline-offset: 2px;
+}
+.todo-item.celebrate { animation: todoItemGlow 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes todoItemGlow {
+  0%   { filter: brightness(1); transform: scale(1); }
+  35%  { filter: brightness(1.3); transform: scale(1.012); box-shadow: inset 4.5px 0 0 var(--tc), 0 0 22px color-mix(in srgb, var(--tc) 55%, transparent), inset 0 0 22px color-mix(in srgb, var(--tc) 20%, transparent); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+.todo-toggle {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 6px 7px 14px;
+  cursor: pointer; user-select: none;
+}
+.todo-toggle::after {
+  content: '\2713';
+  flex: none;
+  font-size: 13px; font-weight: 800; line-height: 1;
+  color: var(--tc);
+  opacity: 0; transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.todo-item.is-done .todo-toggle::after { opacity: 1; transform: scale(1); }
+.todo-text { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.3; color: var(--text-soft); word-break: break-word; transition: opacity 0.2s; }
+.todo-text.done {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--tc) 75%, transparent);
+  opacity: 0.88;
+}
 .todo-delete {
+  flex: none;
   border: 0; background: none; color: var(--delete-idle);
-  font: inherit; font-size: 12px; cursor: pointer;
-  padding: 4px 8px; border-radius: 6px; transition: all 0.2s;
+  font: inherit; font-size: 11.5px; cursor: pointer;
+  padding: 4px 7px; border-radius: 6px; transition: all 0.2s;
 }
 .todo-delete:hover { color: var(--delete-hover); background: var(--delete-hover-bg); }
-.todo-empty { padding: 10px 4px; text-align: center; font-size: 13px; color: var(--text-muted); }
-/* overflow was "hidden", which clipped the glow of .todo-bar-fill.bar-up; the fill has its own radius */
+.todo-empty { padding: 10px 8px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+/* overflow stays visible so .todo-bar-fill.bar-up glow isn't clipped; the fill has its own radius */
 .todo-bar-track { height: 8px; border-radius: 4px; background: var(--track); overflow: visible; }
 .todo-bar-fill {
   height: 100%; border-radius: 4px; background: var(--fill-grad);
@@ -211,22 +269,69 @@ td.celebrate::after, .todo-item.celebrate::after {
   40%      { filter: brightness(1.35); box-shadow: 0 0 16px var(--accent); }
 }
 
-/* To-do stats: four compact boxes (label, big percentage, one short line, thin bar). 4 across when there is room, else 2 x 2. */
-.stat-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin-top: 14px; }
-.stat-box {
-  display: flex; flex-direction: column; min-width: 0; padding: 9px 12px 10px; border-radius: 12px;
-  background: var(--item-bg); border: 1px solid var(--item-border);
+/* Checklist stats panel: compact 2x2 boxes with heavy, bold numbers and clear proper labels */
+.stat-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  align-self: stretch;
+  align-content: start;
 }
-.sb-label { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sb-value { margin-top: 2px; font-size: 22px; line-height: 1.15; font-weight: 700; color: var(--accent-text); }
-.sb-sub { margin: 1px 0 7px; font-size: 12px; line-height: 1.3; color: var(--text-mid); }
-.stat-box .todo-bar-track { height: 4px; margin-top: auto; }
-/* Small phones: keep the boxes 2 x 2 (labels may wrap instead of being cut) */
-@media (max-width: 400px) {
-  .stat-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .stat-box { padding: 8px 10px 9px; }
-  .sb-label { white-space: normal; }
-  .sb-value { font-size: 20px; }
+.stat-box {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-width: 0;
+  padding: 8px 12px 9px;
+  border-radius: 10px;
+  background: var(--item-bg);
+  border: 1px solid var(--item-border);
+}
+.stat-box.is-today {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--item-border));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 10%, transparent), var(--item-bg) 70%);
+}
+.sb-top {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 1px 6px; min-width: 0;
+}
+.sb-label {
+  font-size: 11px; font-weight: 600; line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sb-sub {
+  font-size: 10.5px; font-weight: 500; line-height: 1.2;
+  color: var(--text-mid);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sb-value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 4px 0 6px;
+  font-family: "Montserrat", "Space Grotesk", sans-serif;
+  font-size: clamp(1.5rem, 2.2vw, 2.05rem);
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.stat-box.is-today .sb-value { color: var(--accent-text); }
+.sb-unit {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.46em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+.stat-box .todo-bar-track { height: 3px; border-radius: 2px; margin-top: auto; }
+.stat-box .todo-bar-fill { border-radius: 2px; box-shadow: none; }
+@media (max-width: 920px) {
+  .todo-split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stat-boxes { padding-left: 0; padding-top: 12px; border-left: 0; border-top: 1px solid var(--line); }
 }
 
 /* Dialog & Undo Toast */
@@ -328,9 +433,15 @@ td.celebrate::after, .todo-item.celebrate::after {
 @media (max-width: 1240px) {
   :root { --names-w: 150px; --row-h: 48px; }
   .scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-  .name-row { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
-  .tag { max-width: none; width: 100%; padding-left: 14px; }
-  .goal { width: auto; padding-left: 14px; text-align: left; font-size: 10px; letter-spacing: 1px; }
+  .name-row {
+    flex-direction: column; align-items: stretch; justify-content: center; gap: 0;
+    padding: 3px 6px 3px 10px;
+    border-radius: 8px 0 0 8px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent) 0%, color-mix(in srgb, var(--c) 5%, transparent) 72%, transparent 100%);
+    box-shadow: inset 3.5px 0 0 var(--c);
+  }
+  .tag { max-width: none; width: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .goal { width: auto; padding-left: 0; text-align: left; font-size: 10px; letter-spacing: 1px; }
   .goal:empty { display: none; }
 }
 @media (max-width: 1100px) {
@@ -344,9 +455,14 @@ td.celebrate::after, .todo-item.celebrate::after {
 @media (max-width: 560px) {
   :root { --names-w: 118px; }
   #gridNames .name, #gridNames th.sub-heading { padding-right: 6px; }
-  .tag { padding-left: 12px; font-size: 12.5px; }
-  .goal { padding-left: 12px; }
-  .tag::before { left: 0; }
+  .name-row { padding-left: 9px; }
+  .tag { font-size: 12.5px; }
+  .todo-card { padding: 12px 14px; }
+  .todo-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .todo-head h2 { text-align: center; }
+  .stat-boxes { gap: 6px; }
+  .stat-box { padding: 8px 10px 9px; }
+  .sb-value { font-size: clamp(1.4rem, 6.2vw, 1.8rem); margin: 4px 0 5px; }
   /* Header: month switcher on top, the four actions in a tidy grid below */
   .card-head { flex-direction: column; align-items: stretch; }
   .month-nav { justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
@@ -356,7 +472,8 @@ td.celebrate::after, .todo-item.celebrate::after {
   .head-actions .rename-btn, .head-actions .add { width: 100%; min-height: 40px; padding-left: 8px; padding-right: 8px; }
   .week-label, .todo-date { min-width: 0; flex: 1; }
   .todo-nav, .week-nav { justify-content: space-between; }
-  .todo-item { padding: 10px 12px; gap: 10px; }
+  .todo-item { padding: 0 6px 0 0; }
+  .todo-toggle { padding: 8px 6px 8px 14px; }
   .target-controls { gap: 8px; }
   .dialog-box { padding: 18px; }
   .day-picker { gap: 4px; }
@@ -367,8 +484,7 @@ td.celebrate::after, .todo-item.celebrate::after {
 @media (pointer: coarse) {
   #grid th, #grid td { padding-left: 2px; padding-right: 2px; }
   .check { width: 26px; height: 26px; }
-  .todo-check { width: 24px; height: 24px; min-width: 24px; }
-  .rename-btn, .go-btn, .todo-delete { min-height: 38px; }
+  .rename-btn, .go-btn, .todo-delete { min-height: 34px; }
   .arrow-btn { min-width: 42px; }
 }
 
@@ -391,10 +507,11 @@ td.celebrate::after, .todo-item.celebrate::after {
   100% { box-shadow: var(--bar-shadow); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .check.celebrate, .todo-check.celebrate { animation: checkGlow 0.5s ease-out; }
+  .check.celebrate { animation: checkGlow 0.5s ease-out; }
+  .todo-item.celebrate { animation: softBrighten 0.5s ease-out; }
   .bar.bar-up { animation: barGlowSoft 1.2s ease-out; }
   .todo-bar-fill.bar-up { animation: softBrighten 0.6s ease-out; }
-  td.celebrate::after, .todo-item.celebrate::after, .bar.bar-up::before, .bar.bar-up span, .toast { animation: none; }
+  td.celebrate::after, .bar.bar-up::before, .bar.bar-up span, .toast { animation: none; }
   /* .bar and .todo-bar-fill keep their height/width transitions so progress still grows smoothly */
-  .bar span, .check, .todo-check { transition: none; }
+  .bar span, .check, .todo-toggle::after { transition: none; }
 }

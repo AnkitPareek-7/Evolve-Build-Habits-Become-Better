@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Evolve is a simple habit tracker with a monthly grid, progress charts and a custom-days target progress." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta property="og:title" content="Evolve" />
+  <meta property="og:description" content="Evolve is a simple habit tracker with a monthly grid, progress charts and a custom-days target progress." />
+  <meta property="og:type" content="website" />
   <title>Evolve</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300ffc8'/%3E%3Cstop offset='1' stop-color='%23b4ff00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='900' text-anchor='middle' fill='url(%23g)'%3EE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,7 +20,11 @@
     try {
       var t = localStorage.getItem('evolve.theme');
       if (t === 'light') t = 'azura';
-      if (t === 'azura') document.documentElement.setAttribute('data-theme', t);
+      if (t === 'azura') {
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#0077B6');
+      }
     } catch (e) {}
   </script>
 </head>
@@ -29,6 +37,9 @@
         </a>
         <button type="button" class="info-btn" id="infoBtn" title="About Evolve" aria-label="About Evolve" aria-haspopup="dialog">
           <svg height="20" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5"/><path d="M12 8h.01"/></svg>
+        </button>
+        <button type="button" class="info-btn" id="dataBtn" title="Backup & Export Data" aria-label="Backup and export data" aria-haspopup="dialog">
+          <svg height="19" width="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
         </button>
       </div>
       <div class="theme-ctrl">
@@ -48,9 +59,10 @@
       <div class="todo-head">
         <h2>Daily Checklist</h2>
         <div class="todo-nav">
-          <button class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
+          <button type="button" class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
           <span id="todoDateLabel" class="todo-date"></span>
-          <button class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+          <button type="button" class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+          <button type="button" class="rename-btn today-btn" id="todoTodayBtn" title="Jump to today">Today</button>
         </div>
       </div>
 
@@ -60,6 +72,10 @@
             <input id="todoInput" placeholder="Add a task…" maxlength="50" aria-label="New task" required />
             <button class="add" title="Add task" aria-label="Add task">Add</button>
           </form>
+          <div id="todoCarry" class="todo-carry" hidden>
+            <span id="todoCarryText"></span>
+            <button type="button" class="rename-btn todo-carry-btn" id="todoCarryBtn">Carry over</button>
+          </div>
           <ul id="todoList" class="todo-list"></ul>
         </div>
 
@@ -91,12 +107,14 @@
     <section class="card">
       <div class="card-head">
         <div class="month-nav">
-          <button class="rename-btn" id="prevBtn" title="Previous month">Prev</button>
+          <button type="button" class="rename-btn" id="prevBtn" title="Previous month">Prev</button>
           <h2 id="monthLabel"></h2>
-          <button class="rename-btn" id="nextBtn" title="Next month">Next</button>
+          <button type="button" class="rename-btn" id="nextBtn" title="Next month">Next</button>
+          <button type="button" class="rename-btn today-btn" id="monthTodayBtn" title="Jump to current month">Today</button>
         </div>
         <div class="head-actions">
           <button type="button" class="rename-btn" id="trackBtn" title="Choose the day you start tracking from">Set your tracking day</button>
+          <button type="button" class="rename-btn" id="notesBtn" title="Daily habit notes and reflections">Notes</button>
           <button type="button" class="rename-btn" id="renameBtn" title="Edit habit">Edit</button>
           <button type="button" class="rename-btn" id="deleteBtn" title="Delete habit">Delete</button>
           <button type="button" class="add" id="addHabitBtn" title="Add a new habit">Add a Habit</button>
@@ -104,11 +122,16 @@
       </div>
       <p id="trackInfo" class="track-info" role="status"></p>
       <div class="grid-wrap" id="gridWrap">
-        <table id="gridNames" aria-hidden="true"></table>
-        <div class="scroll"><table id="grid"></table></div>
+        <div class="scroll" id="gridScroll"><table id="grid" class="habit-grid"></table></div>
       </div>
       <p id="gridEmpty" class="grid-empty" hidden>No habits yet. Press &ldquo;Add a Habit&rdquo; to create your first one.</p>
-      <p class="scroll-hint">Swipe sideways to see every day of the month.</p>
+      <div class="grid-legend" id="gridLegend" aria-label="Grid legend">
+        <span class="legend-item"><i class="legend-swatch is-done" aria-hidden="true"></i>Completed</span>
+        <span class="legend-item"><i class="legend-swatch is-rest" aria-hidden="true"></i>Rest / locked</span>
+        <span class="legend-item"><i class="legend-swatch is-start" aria-hidden="true"></i>Tracking start</span>
+        <span class="legend-item"><i class="legend-swatch is-note" aria-hidden="true"></i>Has note</span>
+      </div>
+      <p class="scroll-hint">Swipe sideways to see every day of the month. Right-click or Shift-click any day to add a note.</p>
     </section>
 
     <section class="charts">
@@ -135,12 +158,53 @@
       <div class="card">
         <h2>Your Target Progress</h2>
         <p id="targetNote" class="card-note">Ticked days out of the days scheduled in your last 21 days, up to today. Rest days aren&rsquo;t counted.</p>
-        <div class="target-controls">
+        <form id="targetForm" class="target-controls" novalidate>
           <label for="targetInput">Set Target (days):</label>
-          <input type="number" id="targetInput" min="1" max="365" value="21" />
-          <button id="targetGoBtn" class="go-btn">Go</button>
-        </div>
+          <input type="number" id="targetInput" min="1" max="365" step="1" value="21" />
+          <button type="submit" id="targetGoBtn" class="go-btn">Go</button>
+        </form>
+        <p id="targetFeedback" class="target-feedback" role="status" aria-live="polite" hidden></p>
         <div id="targetProgress" class="chart"></div>
+      </div>
+    </section>
+
+    <section class="insights" aria-label="Deeper habit insights">
+      <div class="card trend-card">
+        <div class="insight-head">
+          <h2>Monthly Trend</h2>
+          <div class="trend-toggle" role="group" aria-label="Trend window">
+            <button type="button" class="rename-btn trend-range-btn is-active" data-trend-months="6">6M</button>
+            <button type="button" class="rename-btn trend-range-btn" data-trend-months="12">12M</button>
+          </div>
+        </div>
+        <p class="card-note">Overall scheduled completion across all habits, month over month.</p>
+        <div id="trendSummary" class="trend-summary" aria-live="polite"></div>
+        <div id="trendChart" class="trend-stage"></div>
+      </div>
+
+      <div class="card heatmap-card">
+        <div class="insight-head">
+          <div class="month-nav">
+            <button type="button" class="rename-btn" id="hmPrevBtn" title="Previous year">Prev</button>
+            <h2 id="hmYearLabel"></h2>
+            <button type="button" class="rename-btn" id="hmNextBtn" title="Next year">Next</button>
+            <button type="button" class="rename-btn today-btn" id="hmTodayBtn" title="Jump to current year">Today</button>
+          </div>
+          <div class="hm-legend" aria-hidden="true">
+            <span>Less</span>
+            <i data-level="0"></i>
+            <i data-level="1"></i>
+            <i data-level="2"></i>
+            <i data-level="3"></i>
+            <i data-level="4"></i>
+            <span>More</span>
+          </div>
+        </div>
+        <p class="card-note">Yearly habit consistency at a glance. Click any day to jump to that month.</p>
+        <div id="hmKpis" class="heatmap-kpis"></div>
+        <div class="heatmap-scroll" id="hmScroll">
+          <div id="hmGrid" class="heatmap-board"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -151,11 +215,13 @@
       <div class="info-body">
         <h3>Features</h3>
         <ul>
-          <li><strong>Daily Checklist</strong>: add tasks (up to 50 characters) for any day. Click anywhere on a task box to mark it done (glowing in its colour), or remove it (with Undo). Use Prev and Next to look at earlier days. Stat boxes beside the list show your completion rates for the day you are viewing.</li>
-          <li><strong>Monthly habit grid</strong>: one row per habit, one box per day. Ticking a box fills it with the habit&rsquo;s colour. Use Prev and Next to move between months.</li>
-          <li><strong>Add, Edit and Delete habits</strong>: give each habit a name (up to 30 characters) and choose its weekdays. The letters left of the name (for example M W F) show its scheduled days. Deleting a habit can be undone.</li>
+          <li><strong>Daily Checklist</strong>: add tasks (up to 50 characters) for today, earlier days, or upcoming days to plan ahead. Click a task to mark it done, double-click or press Edit to rename it, carry over unfinished tasks from yesterday, or remove tasks (with Undo). Future days never affect month or week stats.</li>
+          <li><strong>Monthly habit grid</strong>: one row per habit, one box per day. Ticking a box fills it with the habit&rsquo;s colour and updates its schedule-aware streak badge (rest days never break streaks). Measurable habits let you log minutes, pages or counts with partial progress fill. Right-click (or Shift-click) any day or press Notes to add a daily reflection. Drag a habit&rsquo;s name to reorder rows, or use Up/Down in Edit.</li>
+          <li><strong>Add, Edit and Delete habits</strong>: give each habit a name (up to 30 characters), pick simple check or measurable target with an optional unit, choose its weekdays, and pick a palette swatch or custom colour. Deleting a habit can be undone.</li>
           <li><strong>Rest days and locked boxes</strong>: boxes are open only on a habit&rsquo;s scheduled days. Other weekdays are faded rest days, and future days stay locked.</li>
           <li><strong>Set your tracking day</strong>: pick the date you start tracking from. Earlier boxes are locked and every chart counts from that day, for all habits.</li>
+          <li><strong>Monthly Trend &amp; Yearly Heatmap</strong>: compare overall completion month over month (6M or 12M) and view your full-year consistency grid. Click any day on the heatmap to jump straight to that month.</li>
+          <li><strong>Backup &amp; Export</strong>: use the download icon in the top bar to export a full JSON backup, export a Habits CSV summary, or restore a JSON backup (with Undo).</li>
           <li><strong>Themes</strong>: switch between Zestia (dark) and Azura (light).</li>
           <li><strong>Saved in your browser</strong>: everything is stored on this device and stays in sync across open tabs. Clearing site data removes it.</li>
         </ul>
@@ -192,6 +258,11 @@
       <h2 id="dialogTitle"></h2>
       <p id="dialogEmpty" class="dialog-empty" hidden></p>
       <fieldset id="dialogList" class="dialog-list"></fieldset>
+      <div id="dialogOrder" class="dialog-order" hidden>
+        <span>Order in grid</span>
+        <button type="button" class="rename-btn" id="dialogMoveUp" title="Move habit up">&uarr; Up</button>
+        <button type="button" class="rename-btn" id="dialogMoveDown" title="Move habit down">&darr; Down</button>
+      </div>
       <label id="dialogNameWrap" class="dialog-name" for="dialogName">
         Name (max 30 characters)
         <input id="dialogName" maxlength="30" autocomplete="off" />
@@ -200,11 +271,33 @@
         Frequency
         <select id="dialogGoal"></select>
       </label>
+      <label id="dialogKindWrap" class="dialog-name" for="dialogKind">
+        Tracking Type
+        <select id="dialogKind">
+          <option value="check">Simple check</option>
+          <option value="measure">Measurable target (minutes, pages, count)</option>
+        </select>
+      </label>
+      <div id="dialogMeasureWrap" class="measure-fields" hidden>
+        <label class="dialog-name" for="dialogTarget">
+          Daily goal
+          <input type="number" id="dialogTarget" min="0.1" max="9999" step="any" placeholder="e.g. 30" />
+        </label>
+        <label class="dialog-name" for="dialogUnit">
+          Unit (optional)
+          <input id="dialogUnit" maxlength="12" autocomplete="off" placeholder="e.g. min, pages" />
+        </label>
+      </div>
       <fieldset id="dialogDaysWrap" class="day-wrap">
         <legend>Days to Select</legend>
         <div id="dialogDays" class="day-picker"></div>
         <p id="dialogHint" class="day-hint" aria-live="polite"></p>
       </fieldset>
+      <fieldset id="dialogColorWrap" class="day-wrap">
+        <legend>Colour</legend>
+        <div id="dialogColor" class="color-picker"></div>
+      </fieldset>
+      <p id="dialogError" class="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="rename-btn" id="dialogCancel">Cancel</button>
         <button type="submit" class="add" id="dialogOk">Save</button>
@@ -223,11 +316,33 @@
         Frequency
         <select id="addFreq"></select>
       </label>
+      <label class="dialog-name" for="addKind">
+        Tracking Type
+        <select id="addKind">
+          <option value="check">Simple check</option>
+          <option value="measure">Measurable target (minutes, pages, count)</option>
+        </select>
+      </label>
+      <div id="addMeasureWrap" class="measure-fields" hidden>
+        <label class="dialog-name" for="addTarget">
+          Daily goal
+          <input type="number" id="addTarget" min="0.1" max="9999" step="any" placeholder="e.g. 30" />
+        </label>
+        <label class="dialog-name" for="addUnit">
+          Unit (optional)
+          <input id="addUnit" maxlength="12" autocomplete="off" placeholder="e.g. min, pages" />
+        </label>
+      </div>
       <fieldset class="day-wrap">
         <legend>Days to Select</legend>
         <div id="addDays" class="day-picker"></div>
         <p id="addHint" class="day-hint" aria-live="polite"></p>
       </fieldset>
+      <fieldset class="day-wrap">
+        <legend>Colour</legend>
+        <div id="addColor" class="color-picker"></div>
+      </fieldset>
+      <p id="addError" class="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="rename-btn" id="addCancel">Cancel</button>
         <button type="submit" class="add">Add Habit</button>
@@ -248,6 +363,76 @@
         <button type="button" class="rename-btn" id="trackToday">Today</button>
         <button type="button" class="rename-btn" id="trackCancel">Cancel</button>
         <button type="submit" class="add">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dataDialog" class="dialog" aria-labelledby="dataTitle">
+    <div class="dialog-box">
+      <h2 id="dataTitle">Backup &amp; Export</h2>
+      <p class="dialog-note">Your data is stored only in this browser. Download a backup anytime or restore one on another device.</p>
+      <div class="data-actions">
+        <button type="button" class="data-btn" id="exportJsonBtn">
+          <span><strong>Export JSON backup</strong><small>All habits, checklist tasks, target days &amp; theme</small></span>
+          <span aria-hidden="true">&darr;</span>
+        </button>
+        <button type="button" class="data-btn" id="exportCsvBtn">
+          <span><strong>Export Habits CSV</strong><small>Spreadsheet summary with streaks &amp; completed dates</small></span>
+          <span aria-hidden="true">&darr;</span>
+        </button>
+        <button type="button" class="data-btn" id="importJsonBtn">
+          <span><strong>Import JSON backup</strong><small>Restores a backup (with Undo)</small></span>
+          <span aria-hidden="true">&uarr;</span>
+        </button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+      </div>
+      <p id="dataStatus" class="data-status" role="status" aria-live="polite" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="add" id="dataClose">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="cellDialog" class="dialog" aria-labelledby="cellTitle">
+    <form id="cellForm" class="dialog-box">
+      <h2 id="cellTitle">Log Progress</h2>
+      <p id="cellDate" class="dialog-note cell-date"></p>
+      <div id="cellMeasureSection" hidden>
+        <label class="dialog-name" for="cellValueInput">
+          <span id="cellValueLabel">Amount</span>
+          <input type="number" id="cellValueInput" min="0" max="9999" step="any" placeholder="0" />
+        </label>
+        <div class="cell-presets" id="cellPresets"></div>
+        <div class="cell-meter">
+          <div class="todo-bar-track"><div class="todo-bar-fill" id="cellMeterFill"></div></div>
+          <span id="cellMeterText"></span>
+        </div>
+      </div>
+      <label class="dialog-name" for="cellNoteInput">
+        Daily note / reflection (optional, max 240 characters)
+        <textarea id="cellNoteInput" rows="3" maxlength="240" placeholder="How did it go? Any win or obstacle?"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="rename-btn" id="cellClearBtn">Clear</button>
+        <button type="button" class="rename-btn" id="cellCancelBtn">Cancel</button>
+        <button type="submit" class="add">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="notesDialog" class="dialog notes-dialog" aria-labelledby="notesTitle">
+    <form id="notesForm" class="dialog-box">
+      <h2 id="notesTitle">Daily Reflections</h2>
+      <div class="notes-nav">
+        <button type="button" class="rename-btn" id="notesPrevBtn" title="Previous day">Prev</button>
+        <span id="notesDateLabel" class="todo-date"></span>
+        <button type="button" class="rename-btn" id="notesNextBtn" title="Next day">Next</button>
+        <button type="button" class="rename-btn today-btn" id="notesTodayBtn" title="Jump to today">Today</button>
+      </div>
+      <div id="notesList" class="notes-list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="rename-btn" id="notesCancelBtn">Close</button>
+        <button type="submit" class="add" id="notesSaveBtn">Save Notes</button>
       </div>
     </form>
   </dialog>

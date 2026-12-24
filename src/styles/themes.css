@@ -7,9 +7,9 @@
   --text: #fefdfd;
   --text-soft: #e0e0e0;
   --text-mid: rgba(255, 255, 255, 0.6);
-  --text-muted: rgba(255, 255, 255, 0.5);
-  --text-dim: rgba(255, 255, 255, 0.4);
-  --top-text: rgba(255, 255, 255, 0.5);
+  --text-muted: rgba(255, 255, 255, 0.58);
+  --text-dim: rgba(255, 255, 255, 0.6);
+  --top-text: rgba(255, 255, 255, 0.62);
 
   --glow-1: rgba(0, 255, 200, 0.15);
   --glow-2: rgba(179, 255, 0, 0.201);
@@ -20,18 +20,38 @@
   --title-sub-color: #7effdb;
   --title-tag-color: rgba(180, 255, 0, 0.8);
 
-  --art-core: rgba(0, 255, 200, 0.34);
-  --art-mid: rgba(180, 255, 0, 0.16);
+  --art-core: rgba(0, 255, 200, 0.22);
+  --art-mid: rgba(180, 255, 0, 0.1);
   --art-ring-1: rgba(0, 255, 200, 0.14);
   --art-ring-2: rgba(180, 255, 0, 0.08);
-  --art-dark: rgba(0, 38, 32, 0.42);
+  --art-dark: rgba(0, 38, 32, 0.35);
+  --wave-1: #00ffc8;
+  --wave-2: #03e7f7;
+  --wave-3: #b4ff00;
+  --wave-opacity: 0.58;
+  --halo-outer: #b4ff00;
+  --halo-mid: #03e7f7;
+  --halo-inner: #00ffc8;
+  --halo-core-1: #00ffc8;
+  --halo-core-2: #03e7f7;
+  --halo-core-3: #b4ff00;
+  --halo-op-1: 0.14;
+  --halo-op-2: 0.22;
+  --halo-op-3: 0.30;
+  --hm-color: #00ffc8;
+  --hm-empty: rgba(255, 255, 255, 0.08);
+  --hm-ring: transparent;
+  --stat-grad: linear-gradient(115deg, #00ffc8 0%, #03e7f7 48%, #b4ff00 100%);
 
   --heading-grad: linear-gradient(90deg, #00ffc8, #b4ff00);
-  --card-bg: linear-gradient(145deg, rgba(180, 255, 0, 0.06), rgba(0, 255, 200, 0.04), rgba(0, 0, 0, 0.5));
-  --card-border: rgba(0, 255, 200, 0.12);
-  --card-shadow: 0 0 20px rgba(0, 255, 200, 0.05), 0 4px 30px rgba(0, 0, 0, 0.4), inset 0 0 40px rgba(0, 255, 200, 0.02);
-  --edge-glow: radial-gradient(92% 20px at 50% 100%, rgba(0, 255, 200, 0.42) 0%, rgba(180, 255, 0, 0.22) 48%, rgba(0, 255, 200, 0.06) 78%, transparent 100%);
-  --edge-shadow: rgba(0, 255, 200, 0.22);
+  --card-bg: linear-gradient(145deg, rgba(180, 255, 0, 0.065), rgba(0, 255, 200, 0.045), rgba(8, 12, 11, 0.52));
+  --card-border: rgba(0, 255, 200, 0.14);
+  --card-border-w: 1px;
+  --card-shadow: 0 0 24px rgba(0, 255, 200, 0.05), 0 8px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 40px rgba(0, 255, 200, 0.025);
+  --edge-glow: radial-gradient(94% 22px at 50% 100%, rgba(0, 255, 200, 0.48) 0%, rgba(180, 255, 0, 0.26) 48%, rgba(0, 255, 200, 0.08) 78%, transparent 100%);
+  --edge-shadow: rgba(0, 255, 200, 0.28);
+  --sticky-bg: rgba(12, 20, 18, 0.62);
+  --sticky-shadow: 10px 0 18px -10px rgba(0, 0, 0, 0.7);
 
   --accent: #00ffc8;
   --accent-text: #00ffc8;
@@ -77,8 +97,8 @@
   --gh-glow: rgba(0, 255, 200, 0.15);
   --gh-hover-text: #00ffc8;
 
-  --pop-bg: #0e1513;
-  --backdrop: rgba(0, 0, 0, 0.6);
+  --pop-bg: linear-gradient(145deg, rgba(18, 28, 25, 0.88), rgba(10, 14, 13, 0.92));
+  --backdrop: rgba(0, 0, 0, 0.62);
   --danger-grad: linear-gradient(135deg, #ff6b6b, #ff9a6b);
   --danger-text: #111;
 }
@@ -104,18 +124,38 @@
   --title-sub-color: #0077B6;
   --title-tag-color: #02588c;
 
-  --art-core: rgba(202, 240, 248, 0.55);
-  --art-mid: rgba(0, 180, 216, 0.25);
+  --art-core: rgba(202, 240, 248, 0.45);
+  --art-mid: rgba(0, 180, 216, 0.18);
   --art-ring-1: rgba(0, 119, 182, 0.18);
   --art-ring-2: rgba(144, 224, 239, 0.22);
-  --art-dark: rgba(3, 4, 94, 0.12);
+  --art-dark: rgba(3, 4, 94, 0.1);
+  --wave-1: #03045E;
+  --wave-2: #0077B6;
+  --wave-3: #00B4D8;
+  --wave-opacity: 0.52;
+  --halo-outer: #023E8A;
+  --halo-mid: #0077B6;
+  --halo-inner: #0096C7;
+  --halo-core-1: #00B4D8;
+  --halo-core-2: #0077B6;
+  --halo-core-3: #48CAE4;
+  --halo-op-1: 0.20;
+  --halo-op-2: 0.30;
+  --halo-op-3: 0.42;
+  --hm-color: #00B4D8;
+  --hm-empty: rgba(255, 255, 255, 0.34);
+  --hm-ring: rgba(3, 4, 94, 0.12);
+  --stat-grad: linear-gradient(115deg, #03045E 0%, #0077B6 55%, #00B4D8 100%);
 
   --heading-grad: linear-gradient(90deg, #0077B6, #03045E);
-  --card-bg: linear-gradient(145deg, rgba(202, 240, 248, 0.52), rgba(144, 224, 239, 0.36));
-  --card-border: rgba(202, 240, 248, 0.72);
-  --card-shadow: 0 0 28px rgba(144, 224, 239, 0.45), 0 8px 32px rgba(3, 4, 94, 0.22), inset 0 0 24px rgba(255, 255, 255, 0.28);
-  --edge-glow: radial-gradient(92% 20px at 50% 100%, rgba(202, 240, 248, 0.62) 0%, rgba(144, 224, 239, 0.42) 48%, rgba(0, 180, 216, 0.14) 78%, transparent 100%);
-  --edge-shadow: rgba(144, 224, 239, 0.35);
+  --card-bg: linear-gradient(145deg, rgba(202, 240, 248, 0.56), rgba(144, 224, 239, 0.36));
+  --card-border: rgba(255, 255, 255, 0.42);
+  --card-border-w: 0.65px;
+  --card-shadow: 0 0 30px rgba(144, 224, 239, 0.45), 0 10px 36px rgba(3, 4, 94, 0.22), inset 0 0.75px 0 rgba(255, 255, 255, 0.45), inset 0 0 24px rgba(255, 255, 255, 0.22);
+  --edge-glow: radial-gradient(94% 22px at 50% 100%, rgba(202, 240, 248, 0.74) 0%, rgba(144, 224, 239, 0.48) 48%, rgba(0, 180, 216, 0.18) 78%, transparent 100%);
+  --edge-shadow: rgba(144, 224, 239, 0.44);
+  --sticky-bg: rgba(144, 224, 239, 0.56);
+  --sticky-shadow: 10px 0 18px -10px rgba(3, 4, 94, 0.35);
 
   --accent: #0077B6;
   --accent-text: #03045E;
@@ -138,9 +178,9 @@
 
   --week-text: #03045E;
   --line-soft: rgba(3, 4, 94, 0.14);
-  /* Unticked boxes are a soft navy tint; ticked boxes get a faint edge so pale habit colours stay visible */
-  --check-bg: rgba(3, 4, 94, 0.14);
-  --check-on-shadow: inset 0 0 0 1px rgba(3, 4, 94, 0.4);
+  /* Unticked boxes are a soft navy tint; ticked boxes get a crisp edge so light ocean hues stay distinct */
+  --check-bg: rgba(3, 4, 94, 0.16);
+  --check-on-shadow: inset 0 0 0 1px rgba(3, 4, 94, 0.55);
 
   --line: rgba(3, 4, 94, 0.3);
   --grid-line: rgba(3, 4, 94, 0.09);
@@ -163,7 +203,7 @@
   --gh-glow: rgba(202, 240, 248, 0.65);
   --gh-hover-text: #03045E;
 
-  --pop-bg: linear-gradient(145deg, #CAF0F8, #90E0EF);
+  --pop-bg: linear-gradient(145deg, rgba(202, 240, 248, 0.9), rgba(144, 224, 239, 0.88));
   --backdrop: rgba(3, 4, 94, 0.5);
   --danger-grad: linear-gradient(135deg, #0077B6, #03045E);
   --danger-text: #CAF0F8;

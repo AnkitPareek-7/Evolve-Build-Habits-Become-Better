@@ -6,16 +6,15 @@ export const THEME_KEY = 'evolve.theme';
 export const TRACK_KEY = 'evolve.trackStart';
 
 export const THEMES = {
-  zestia: { label: 'Zestia', dot: '#00ffc8' },
-  azura: { label: 'Azura', dot: '#00B4D8' }
+  zestia: { label: 'Zestia', dot: '#00ffc8', themeColor: '#0a0a0a' },
+  azura: { label: 'Azura', dot: '#00B4D8', themeColor: '#0077B6' }
 };
 
-/*Theme Palettes */
-
+/* Theme Palettes — deepened lightest Azura swatch so bars & boxes stay distinct on frosted glass */
 export const THEME_PALETTES = {
   azura: [
-    { color: '#CAF0F8', grad: '#CAF0F8' },
     { color: '#90E0EF', grad: '#90E0EF' },
+    { color: '#48CAE4', grad: '#48CAE4' },
     { color: '#00B4D8', grad: '#00B4D8' },
     { color: '#0077B6', grad: '#0077B6' },
     { color: '#03045E', grad: '#03045E' }
@@ -38,6 +37,9 @@ export const DEFAULT_DAYS = {
 };
 
 export const NAME_MAX = 30;
+export const NOTE_MAX = 240;
+export const UNIT_MAX = 12;
+export const TARGET_VALUE_MAX = 9999;
 export const TARGET_DEFAULT = 21;
 export const TARGET_MAX = 365;
 export const TODO_MAX = 50;
@@ -52,6 +54,7 @@ export const pad = (n) => String(n).padStart(2, '0');
 export const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const pct = (n, total) => (n / total) * 100;
 export const fmt = (v) => +v.toFixed(1) + '%';
+export const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(1)));
 export const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID
   ? crypto.randomUUID()
@@ -63,12 +66,25 @@ export const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); ret
 /* True for a well-formed, real calendar date such as "2026-11-22" (rejects "2026-02-31") */
 export const isRealDate = (k) => typeof k === 'string' && DATE_RE.test(k) && keyOf(parseKey(k)) === k;
 
+/* Picks the first unused palette colour for a new habit or task, falling back to cycling */
+export const pickColor = (items) =>
+  COLORS.find((c) => !items.some((item) => item.color === c)) || COLORS[items.length % COLORS.length];
+
+let storageErrorHandler = null;
+export const setStorageErrorHandler = (fn) => { storageErrorHandler = typeof fn === 'function' ? fn : null; };
+
 export function lsGet(key) {
   try { return localStorage.getItem(key); } catch (e) { return null; }
 }
 
 export function lsSet(key, value) {
-  try { localStorage.setItem(key, value); } catch (e) {}
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    if (storageErrorHandler) storageErrorHandler(key, e);
+    return false;
+  }
 }
 
 export function lsRemove(key) {

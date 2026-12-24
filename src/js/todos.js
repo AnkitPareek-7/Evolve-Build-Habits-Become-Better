@@ -1,5 +1,6 @@
 /* Daily Checklist with per-date storage & animated progress */
-import { $, COLORS, DATE_RE, HEX_RE, ID_RE, TODO_KEY, TODO_MAX, esc, fmt, keyOf, lsSet, readJSON, todayDate, uid } from './config.js';
+import { $, HEX_RE, ID_RE, TODO_KEY, TODO_MAX, esc, fmt, isRealDate, keyOf, lsSet, pickColor, readJSON, todayDate, uid } from './config.js';
+import { repairTodoStore } from './backup.js';
 import { paletteFor } from './theme.js';
 import { showUndo, triggerAnim } from './effects.js';
 import { todoStats } from './todo-stats.js';
@@ -7,60 +8,27 @@ import { todoStats } from './todo-stats.js';
 const isTask = (t) => !!t && typeof t.id === 'string' && ID_RE.test(t.id) && typeof t.text === 'string' &&
   typeof t.color === 'string' && HEX_RE.test(t.color) && typeof t.done === 'boolean';
 const isTaskList = (a) => Array.isArray(a) && a.every(isTask) && new Set(a.map((t) => t.id)).size === a.length;
-const isTodoStore = (d) => isTaskList(d) || (!!d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).every((k) => DATE_RE.test(k) && isTaskList(d[k])));
+const isTodoStore = (d) => !!d && typeof d === 'object' && !Array.isArray(d) &&
+  Object.keys(d).every((k) => isRealDate(k) && isTaskList(d[k]));
 
-/* Rebuilds one stored task, or returns null when it has no usable text */
-function cleanTask(t, i, ids) {
-  if (!t || typeof t !== 'object' || Array.isArray(t)) return null;
-  const text = typeof t.text === 'string' ? t.text.trim().slice(0, TODO_MAX).trim() : '';
-  if (!text) return null;
-  let id = typeof t.id === 'string' && ID_RE.test(t.id) ? t.id : uid();
-  while (ids.has(id)) id = uid();
-  ids.add(id);
-  return {
-    id,
-    text,
-    color: typeof t.color === 'string' && HEX_RE.test(t.color) ? t.color : COLORS[i % COLORS.length],
-    done: t.done === true
-  };
-}
-const cleanList = (list) => {
-  const ids = new Set();
-  return (Array.isArray(list) ? list : []).map((t, i) => cleanTask(t, i, ids)).filter(Boolean);
-};
-
-/* Keeps every good task and every good day; only broken entries are dropped or fixed */
-function repairTodos(data) {
-  if (Array.isArray(data)) {
-    const list = cleanList(data);
-    return list.length ? { [keyOf(new Date())]: list } : {};
-  }
-  if (!data || typeof data !== 'object') return null;
-  const store = {};
-  for (const k of Object.keys(data)) {
-    if (!DATE_RE.test(k)) continue;
-    const list = cleanList(data[k]);
-    if (list.length) store[k] = list;
-  }
-  return store;
-}
-
-function loadTodos() {
-  const data = readJSON(TODO_KEY, isTodoStore, () => ({}), repairTodos);
-  if (Array.isArray(data)) {
-    const store = data.length ? { [keyOf(new Date())]: data } : {};
-    lsSet(TODO_KEY, JSON.stringify(store));
-    return store;
-  }
-  return data;
-}
+const loadTodos = () => readJSON(TODO_KEY, isTodoStore, () => ({}), repairTodoStore);
 
 let todos = loadTodos();
 let todoOffset = 0;
+let editingTodoId = null;
 
-const viewedDate = () => { const t = todayDate(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + todoOffset); };
+const offsetDate = (offset) => { const t = todayDate(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + offset); };
+const viewedDate = () => offsetDate(todoOffset);
 const dayTasks = () => todos[keyOf(viewedDate())] || [];
 const saveTodos = () => lsSet(TODO_KEY, JSON.stringify(todos));
+
+export const getTodosSnapshot = () => JSON.parse(JSON.stringify(todos));
+export function replaceTodos(nextStore) {
+  todos = nextStore && typeof nextStore === 'object' ? nextStore : {};
+  editingTodoId = null;
+  saveTodos();
+  renderTodos();
+}
 
 function setDayTasks(list) {
   const key = keyOf(viewedDate());
@@ -88,20 +56,51 @@ function setBox(id, { label, sub, rate, title }, celebrate) {
   if (celebrate && now > was + 0.01) triggerAnim(fill, 'bar-up');
 }
 
+function carryCandidates() {
+  if (todoOffset < 0) return [];
+  const prevDate = offsetDate(todoOffset - 1);
+  const prevList = todos[keyOf(prevDate)] || [];
+  const existing = new Set(dayTasks().map((t) => t.text.trim().toLowerCase()));
+  return prevList.filter((t) => !t.done && !existing.has(t.text.trim().toLowerCase()));
+}
+
+function renderCarryBanner() {
+  const el = $('todoCarry');
+  const pending = carryCandidates();
+  if (!pending.length) { el.hidden = true; return; }
+  const prevDate = offsetDate(todoOffset - 1);
+  const fromLabel = todoOffset === 0
+    ? 'yesterday'
+    : todoOffset === 1
+      ? 'today'
+      : prevDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  $('todoCarryText').textContent = `${plural(pending.length, 'unfinished task')} from ${fromLabel}`;
+  el.hidden = false;
+}
+
 function renderTodoStats(celebrate = false) {
   const today = todayDate(), date = viewedDate(), s = todoStats(todos, date, today);
   const short = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) });
   const monthFull = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const endMonth = new Date(date.getFullYear(), date.getMonth(), s.week.to);
   const weekRange = `${s.week.from === s.week.to ? '' : `${s.week.from}\u2013`}${s.week.to}`;
-  const dayLabel = todoOffset === 0 ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(date.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) });
+  const isFuture = todoOffset > 0;
+  const dayLabel = todoOffset === 0
+    ? 'Today'
+    : todoOffset === 1
+      ? 'Tomorrow'
+      : todoOffset === -1
+        ? 'Yesterday'
+        : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(date.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) });
 
   setBox('sbDay', {
     label: dayLabel,
-    sub: ratio(s.day),
-    rate: s.day.rate,
-    title: s.day.tasks ? `${dayLabel}: ${taskCount(s.day)} (${fmt(s.day.rate)})` : `${dayLabel}: no tasks`
-  }, celebrate);
+    sub: isFuture ? `${s.day.tasks} planned` : ratio(s.day),
+    rate: isFuture ? null : s.day.rate,
+    title: isFuture
+      ? `${dayLabel}: ${plural(s.day.tasks, 'planned task')} (future days aren’t counted in month/week stats)`
+      : s.day.tasks ? `${dayLabel}: ${taskCount(s.day)} (${fmt(s.day.rate)})` : `${dayLabel}: no tasks`
+  }, !isFuture && celebrate);
   setBox('sbLast', {
     label: 'Last Recorded Day',
     sub: s.last ? `${short(s.last.date)} \u00b7 ${ratio(s.last)}` : '\u2013',
@@ -113,7 +112,7 @@ function renderTodoStats(celebrate = false) {
     sub: s.month.tasks ? `${ratio(s.month)} \u00b7 ${s.month.days}d` : '\u2013',
     rate: s.month.rate,
     title: s.month.tasks ? `${monthFull}: ${taskCount(s.month)} across ${plural(s.month.days, 'day')} (${fmt(s.month.rate)})` : `${monthFull}: no tasks`
-  }, celebrate);
+  }, !isFuture && celebrate);
   setBox('sbWeek', {
     label: `Week ${s.week.n}`,
     sub: ratio(s.week),
@@ -121,19 +120,33 @@ function renderTodoStats(celebrate = false) {
     title: s.week.tasks
       ? `Week ${s.week.n} (${endMonth.toLocaleDateString('en-US', { month: 'short' })} ${weekRange}): ${taskCount(s.week)} (${fmt(s.week.rate)})`
       : `Week ${s.week.n} (${endMonth.toLocaleDateString('en-US', { month: 'short' })} ${weekRange}): no tasks`
-  }, celebrate);
+  }, !isFuture && celebrate);
 }
 
 export function renderTodos() {
   const list = $('todoList'), tasks = dayTasks(), isToday = todoOffset === 0;
-  $('todoDateLabel').textContent = viewedDate().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (isToday ? ' (Today)' : '');
-  $('todoNextBtn').disabled = isToday;
+  const tag = isToday ? ' (Today)' : todoOffset === 1 ? ' (Tomorrow)' : todoOffset === -1 ? ' (Yesterday)' : '';
+  $('todoDateLabel').textContent = viewedDate().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + tag;
+  $('todoNextBtn').disabled = false;
+  $('todoTodayBtn').disabled = isToday;
+  if (editingTodoId && !tasks.some((t) => t.id === editingTodoId)) editingTodoId = null;
 
-  list.innerHTML = !tasks.length ? `<li class="todo-empty">${isToday ? 'No tasks yet. Add one above.' : 'No tasks on this day.'}</li>` : tasks.map((t, i) => {
-    const p = paletteFor(t.color, i);
-    return `<li class="todo-item${t.done ? ' is-done' : ''}" style="--tc:${p.color};--tcg:${p.grad}"><label class="todo-toggle"><input type="checkbox" class="todo-check sr-only" data-todo="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark ${esc(t.text)}"><span class="todo-text ${t.done ? 'done' : ''}">${esc(t.text)}</span></label><button type="button" class="todo-delete" data-remove-todo="${t.id}" aria-label="Remove task: ${esc(t.text)}">Remove</button></li>`;
-  }).join('');
+  list.innerHTML = !tasks.length
+    ? `<li class="todo-empty">${todoOffset > 0 ? 'No tasks planned yet. Add one above.' : isToday ? 'No tasks yet. Add one above.' : 'No tasks on this day.'}</li>`
+    : tasks.map((t, i) => {
+      const p = paletteFor(t.color, i);
+      if (t.id === editingTodoId) {
+        return `<li class="todo-item" style="--tc:${p.color};--tcg:${p.grad}"><form class="todo-edit-form" data-edit-form="${t.id}"><input class="todo-edit-input" value="${esc(t.text)}" maxlength="${TODO_MAX}" aria-label="Edit task" required /><button type="submit" class="add">Save</button><button type="button" class="rename-btn" data-cancel-edit>Cancel</button></form></li>`;
+      }
+      return `<li class="todo-item${t.done ? ' is-done' : ''}" style="--tc:${p.color};--tcg:${p.grad}"><label class="todo-toggle"><input type="checkbox" class="todo-check sr-only" data-todo="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark ${esc(t.text)}"><span class="todo-text ${t.done ? 'done' : ''}" title="Double-click to edit">${esc(t.text)}</span></label><div class="todo-actions"><button type="button" class="todo-edit" data-edit-todo="${t.id}" aria-label="Edit task: ${esc(t.text)}">Edit</button><button type="button" class="todo-delete" data-remove-todo="${t.id}" aria-label="Remove task: ${esc(t.text)}">Remove</button></div></li>`;
+    }).join('');
 
+  if (editingTodoId) {
+    const input = list.querySelector('.todo-edit-input');
+    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  }
+
+  renderCarryBanner();
   renderTodoStats();
 }
 
@@ -144,19 +157,39 @@ export function onTodosDayRollover(dayDelta) {
 
 export function syncTodosFromStorage() {
   todos = loadTodos();
+  editingTodoId = null;
   renderTodos();
 }
 
 export function initTodos() {
-  $('todoPrevBtn').addEventListener('click', () => { todoOffset--; renderTodos(); });
-  $('todoNextBtn').addEventListener('click', () => { if (todoOffset < 0) { todoOffset++; renderTodos(); } });
+  $('todoPrevBtn').addEventListener('click', () => { editingTodoId = null; todoOffset--; renderTodos(); });
+  $('todoNextBtn').addEventListener('click', () => { editingTodoId = null; todoOffset++; renderTodos(); });
+  $('todoTodayBtn').addEventListener('click', () => { if (todoOffset !== 0) { editingTodoId = null; todoOffset = 0; renderTodos(); } });
+
+  $('todoCarryBtn').addEventListener('click', () => {
+    const pending = carryCandidates();
+    if (!pending.length) return;
+    const key = keyOf(viewedDate());
+    const prevTasks = dayTasks().slice();
+    const nextTasks = prevTasks.slice();
+    pending.forEach((t) => {
+      nextTasks.push({ id: uid(), text: t.text, color: pickColor(nextTasks), done: false });
+    });
+    setDayTasks(nextTasks);
+    renderTodos();
+    showUndo(`Carried over ${plural(pending.length, 'task')}`, () => {
+      if (prevTasks.length) todos[key] = prevTasks; else delete todos[key];
+      saveTodos();
+      renderTodos();
+    });
+  });
 
   $('todoForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('todoInput').value.trim();
     if (!text) return;
     const tasks = dayTasks().slice();
-    tasks.push({ id: uid(), text: text.slice(0, TODO_MAX), color: COLORS[tasks.length % COLORS.length], done: false });
+    tasks.push({ id: uid(), text: text.slice(0, TODO_MAX), color: pickColor(tasks), done: false });
     $('todoInput').value = '';
     setDayTasks(tasks);
     renderTodos();
@@ -175,12 +208,56 @@ export function initTodos() {
     renderTodoStats(todo.done);
   });
 
-  $('todoList').addEventListener('click', (e) => {
-    const id = e.target.dataset.removeTodo;
+  $('todoList').addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-edit-form]');
+    if (!form) return;
+    e.preventDefault();
+    const id = form.dataset.editForm;
+    const input = form.querySelector('.todo-edit-input');
+    const text = input.value.trim().slice(0, TODO_MAX).trim();
+    if (!text) { input.focus(); return; }
+    const task = dayTasks().find((t) => t.id === id);
+    if (task) { task.text = text; saveTodos(); }
+    editingTodoId = null;
+    renderTodos();
+  });
+
+  $('todoList').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && editingTodoId) {
+      e.preventDefault();
+      editingTodoId = null;
+      renderTodos();
+    }
+  });
+
+  $('todoList').addEventListener('dblclick', (e) => {
+    const textEl = e.target.closest('.todo-text');
+    if (!textEl) return;
+    const id = textEl.closest('.todo-item')?.querySelector('[data-edit-todo]')?.dataset.editTodo;
     if (!id) return;
+    editingTodoId = id;
+    renderTodos();
+  });
+
+  $('todoList').addEventListener('click', (e) => {
+    if (e.target.closest('[data-cancel-edit]')) {
+      editingTodoId = null;
+      renderTodos();
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit-todo]');
+    if (editBtn) {
+      editingTodoId = editBtn.dataset.editTodo;
+      renderTodos();
+      return;
+    }
+    const btn = e.target.closest('[data-remove-todo]');
+    if (!btn) return;
+    const id = btn.dataset.removeTodo;
     const key = keyOf(viewedDate()), tasks = dayTasks(), index = tasks.findIndex((t) => t.id === id);
     if (index < 0) return;
     const removed = tasks[index];
+    if (editingTodoId === id) editingTodoId = null;
     setDayTasks(tasks.filter((t) => t.id !== id));
     renderTodos();
     showUndo(`Removed task "${removed.text}"`, () => {

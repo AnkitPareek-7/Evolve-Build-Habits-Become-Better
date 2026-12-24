@@ -8,13 +8,16 @@ const loadTheme = () => {
 
 let theme = loadTheme();
 
-export const paletteFor = (saved, index) => {
+export const paletteFor = (saved, index, custom = false) => {
+  if (custom) return { color: saved, grad: saved };
   const palette = THEME_PALETTES[theme];
   return palette ? palette[index % palette.length] : { color: saved, grad: saved };
 };
 
 export function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme && THEMES[theme]?.themeColor) metaTheme.setAttribute('content', THEMES[theme].themeColor);
   $('themeSwitch').style.setProperty('--i', Object.keys(THEMES).indexOf(theme));
   document.querySelectorAll('#themeSwitch .theme-opt').forEach((btn) => {
     const on = btn.dataset.themeId === theme;
@@ -22,6 +25,15 @@ export function applyTheme() {
     btn.setAttribute('aria-checked', on);
     btn.tabIndex = on ? 0 : -1;
   });
+}
+
+export const getTheme = () => theme;
+
+export function setThemeValue(name) {
+  if (!hasOwn(THEMES, name)) return;
+  theme = name;
+  lsSet(THEME_KEY, theme);
+  applyTheme();
 }
 
 export function syncThemeFromStorage() {

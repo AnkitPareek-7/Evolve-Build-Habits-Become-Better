@@ -8,9 +8,8 @@
  *
  * Weeks follow the habit grid: Week 1 = days 1-7 of the month, Week 2 = days 8-14, and so on (the last one may be shorter).
  */
-import { keyOf } from './config.js';
+import { keyOf, parseKey } from './config.js';
 
-const parseKey = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
 const totals = (tasks, done, days) => ({ tasks, done, days, rate: tasks ? (done / tasks) * 100 : null });
 
 /* Tasks, ticked tasks and completion rate (a percentage, or null when there are no tasks) of one day */

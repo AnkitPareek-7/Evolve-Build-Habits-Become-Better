@@ -94,56 +94,89 @@ main {
 .card {
   position: relative;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border: var(--card-border-w, 1px) solid var(--card-border);
+  border-radius: 16px 16px 18px 18px;
   padding: 20px;
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px) saturate(1.18);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
 }
 .card::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: calc(var(--card-border-w, 1px) * -1);
   border-radius: inherit;
-  padding: 1px;
+  padding: var(--card-border-w, 1px);
   background: var(--edge-glow);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  filter: drop-shadow(0 1px 4px var(--edge-shadow));
+  filter: drop-shadow(0 2px 6px var(--edge-shadow));
   pointer-events: none;
 }
 
-/* Slender Title Card + Enlarged Rotated Fading Concentric Circles */
+/* Title Card + Soft Concentric Blurred Glass Halos (inspired by reference) */
 .title-card {
   isolation: isolate;
-  padding: 20px 24px;
+  padding: 26px 24px;
   margin-bottom: 26px;
   text-align: center;
 }
 .title-art {
-  --at: 76% 86%;
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 100% 180% at var(--at), #000 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.3) 80%, rgba(0, 0, 0, 0.1) 100%);
-  mask-image: radial-gradient(ellipse 100% 180% at var(--at), #000 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.3) 80%, rgba(0, 0, 0, 0.1) 100%);
+  background: transparent;
 }
+/* Base transparent soft radial wash anchoring the lower-right glow */
 .title-art::before {
   content: '';
   position: absolute;
-  inset: -40px;
+  inset: -12%;
   background:
-    radial-gradient(circle 360px at var(--at), var(--art-core) 0%, var(--art-mid) 52%, transparent 100%),
-    repeating-radial-gradient(circle at var(--at), var(--art-ring-1) 0px, var(--art-ring-2) 75px, transparent 150px, var(--art-ring-1) 220px),
-    radial-gradient(circle at 15% 12%, var(--art-dark), transparent 68%);
+    radial-gradient(ellipse 56% 110% at 70% 112%, color-mix(in srgb, var(--wave-1) 30%, transparent) 0%, color-mix(in srgb, var(--wave-2) 14%, transparent) 46%, transparent 74%),
+    radial-gradient(ellipse 90% 145% at 62% 118%, color-mix(in srgb, var(--wave-3) 12%, transparent) 0%, transparent 70%);
   filter: blur(22px);
-  opacity: 0.85;
+  opacity: 0.95;
+  animation: evolveGlow 16s ease-in-out infinite alternate;
+}
+/* Subtle top-left glass reflection */
+.title-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 40%);
+  pointer-events: none;
+}
+:root[data-theme="azura"] .title-art::before {
+  background:
+    radial-gradient(ellipse 58% 118% at 70% 114%, rgba(0, 180, 216, 0.42) 0%, rgba(0, 119, 182, 0.24) 44%, transparent 74%),
+    radial-gradient(ellipse 92% 145% at 64% 118%, rgba(2, 62, 138, 0.16) 0%, transparent 70%);
+  filter: blur(18px);
+  opacity: 0.96;
+}
+@keyframes evolveGlow {
+  0%   { opacity: 0.86; transform: translate3d(0, 1.5%, 0) scale(1); }
+  100% { opacity: 1;    transform: translate3d(-0.8%, -1%, 0) scale(1.03); }
+}
+.title-halo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: blur(18px);
+  transform: scale(1.04);
+  opacity: 0.92;
+}
+:root[data-theme="azura"] .title-halo-svg {
+  filter: blur(11px);
+  opacity: 0.94;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-art::before { animation: none; }
 }
 
 h1 {
@@ -151,7 +184,7 @@ h1 {
   margin: 0 0 8px;
   font-family: "Montserrat", "Space Grotesk", sans-serif;
   font-weight: 900;
-  font-size: clamp(2.15rem, 4.2vw, 2.85rem);
+  font-size: 44.934px;
   line-height: 1;
   letter-spacing: -0.025em;
   transform: scaleX(1.16);
@@ -169,12 +202,14 @@ h1 {
 }
 .title-sub {
   margin: 0 0 4px;
+  font-family: Georgia;
   font-size: clamp(1rem, 2vw, 1.18rem);
   font-weight: 600;
   color: var(--title-sub-color);
 }
 .title-tag {
   margin: 0;
+  font-family: "Courier New";
   font-size: clamp(0.84rem, 1.5vw, 0.94rem);
   color: var(--title-tag-color);
 }
@@ -192,26 +227,26 @@ h2 {
 .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .month-nav, .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .month-nav { gap: 12px; }
-#monthLabel { min-width: 150px; }
+#monthLabel { min-width: 150px; font-family: Georgia; font-size: 15.8px; }
 
 /* Inputs, Selects & Buttons */
 form { display: flex; gap: 8px; }
 
-#habitInput, #targetInput, .todo-form input, .dialog-name input, #goalInput, .dialog-name select {
+#targetInput, .todo-form input, .dialog-name input, .dialog-name select {
   border: 1px solid var(--input-border);
   border-radius: 10px;
   background: var(--input-bg);
   color: var(--text-soft);
   font: inherit;
   outline: none;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
-#habitInput:focus, #targetInput:focus, .todo-form input:focus, .dialog-name input:focus, #goalInput:focus, .dialog-name select:focus {
+#targetInput:focus, .todo-form input:focus, .dialog-name input:focus, .dialog-name select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 10px var(--focus-glow);
 }
-#habitInput, .todo-form input, .dialog-name input { padding: 8px 12px; }
-#goalInput, .dialog-name select { padding: 8px 10px; cursor: pointer; }
+.todo-form input, .dialog-name input { padding: 8px 12px; }
+.dialog-name select { padding: 8px 10px; cursor: pointer; }
 .dialog-name input, .dialog-name select { display: block; width: 100%; margin-top: 6px; }
 
 .add, .go-btn {

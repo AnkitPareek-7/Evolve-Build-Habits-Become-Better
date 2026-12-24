@@ -14,9 +14,19 @@ export function hideToast() {
 export function showUndo(message, undo) {
   undoAction = undo;
   $('toastText').textContent = message;
+  $('toastUndo').hidden = false;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 8000);
+}
+
+export function showNotice(message, ms = 6000) {
+  undoAction = null;
+  $('toastText').textContent = message;
+  $('toastUndo').hidden = true;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms);
 }
 
 $('toastUndo').addEventListener('click', () => {

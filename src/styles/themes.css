@@ -172,6 +172,25 @@
   --legend-ring: 0 0 0 1px #03045E;
 }
 
-/* Same indicator shape as Zestia (see .tag::before in components.css); only a thin ring is added for contrast */
-:root[data-theme="azura"] .tag::before { box-shadow: 0 0 0 1.5px #03045E; }
+/* Crisp contrast for pale Azura palette swatches on the curved left-edge highlights */
+:root[data-theme="azura"] .tag {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, transparent) 0%, color-mix(in srgb, var(--c) 9%, transparent) 76%, transparent 100%);
+  box-shadow: inset 4px 0 0 var(--c), inset 4.5px 0 0 rgba(3, 4, 94, 0.16);
+}
+@media (max-width: 1240px) {
+  :root[data-theme="azura"] .name-row {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, transparent) 0%, color-mix(in srgb, var(--c) 9%, transparent) 76%, transparent 100%);
+    box-shadow: inset 4px 0 0 var(--c), inset 4.5px 0 0 rgba(3, 4, 94, 0.16);
+  }
+  :root[data-theme="azura"] .tag { background: none; box-shadow: none; }
+}
+:root[data-theme="azura"] .todo-item {
+  box-shadow: inset 4px 0 0 var(--tc), inset 4.5px 0 0 rgba(3, 4, 94, 0.16);
+}
+:root[data-theme="azura"] .todo-item.is-done {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 46%, transparent) 0%, color-mix(in srgb, var(--tc) 22%, transparent) 100%);
+  border-color: rgba(3, 4, 94, 0.3);
+  box-shadow: inset 4.5px 0 0 var(--tc), inset 5px 0 0 rgba(3, 4, 94, 0.2), 0 0 14px color-mix(in srgb, var(--tc) 40%, transparent);
+}
+:root[data-theme="azura"] .todo-item.is-done .todo-toggle::after { color: #03045E; }
 :root[data-theme="azura"] .bar[data-zero="true"] { box-shadow: none; }

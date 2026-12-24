@@ -45,26 +45,47 @@
     </header>
 
     <section class="card todo-card">
-      <h2>Daily To-Do List</h2>
-      <div class="todo-nav">
-        <button class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
-        <span id="todoDateLabel" class="todo-date"></span>
-        <button class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+      <div class="todo-head">
+        <h2>Daily Checklist</h2>
+        <div class="todo-nav">
+          <button class="rename-btn" id="todoPrevBtn" title="Previous day">Prev</button>
+          <span id="todoDateLabel" class="todo-date"></span>
+          <button class="rename-btn" id="todoNextBtn" title="Next day">Next</button>
+        </div>
       </div>
 
-      <!-- Four small stat boxes. They follow the day shown above: that day, the last recorded day before it, its month and its week. -->
-      <div class="stat-boxes" role="group" aria-label="To-do statistics for the day shown">
-        <div class="stat-box" id="sbDay"><span class="sb-label"></span><strong class="sb-value"></strong><span class="sb-sub"></span><div class="todo-bar-track"><div class="todo-bar-fill"></div></div></div>
-        <div class="stat-box" id="sbLast"><span class="sb-label">Last recorded</span><strong class="sb-value"></strong><span class="sb-sub"></span><div class="todo-bar-track"><div class="todo-bar-fill"></div></div></div>
-        <div class="stat-box" id="sbMonth"><span class="sb-label"></span><strong class="sb-value"></strong><span class="sb-sub"></span><div class="todo-bar-track"><div class="todo-bar-fill"></div></div></div>
-        <div class="stat-box" id="sbWeek"><span class="sb-label"></span><strong class="sb-value"></strong><span class="sb-sub"></span><div class="todo-bar-track"><div class="todo-bar-fill"></div></div></div>
-      </div>
+      <div class="todo-split">
+        <div class="todo-main">
+          <form id="todoForm" class="todo-form">
+            <input id="todoInput" placeholder="Add a task…" maxlength="50" aria-label="New task" required />
+            <button class="add" title="Add task" aria-label="Add task">Add</button>
+          </form>
+          <ul id="todoList" class="todo-list"></ul>
+        </div>
 
-      <form id="todoForm" class="todo-form">
-        <input id="todoInput" placeholder="Add a task…" maxlength="50" aria-label="New task" required />
-        <button class="add" title="Add task" aria-label="Add task">Add</button>
-      </form>
-      <ul id="todoList" class="todo-list"></ul>
+        <aside class="stat-boxes" role="group" aria-label="Daily checklist statistics for the day shown">
+          <div class="stat-box is-today" id="sbDay">
+            <div class="sb-top"><span class="sb-label"></span><span class="sb-sub"></span></div>
+            <strong class="sb-value"></strong>
+            <div class="todo-bar-track"><div class="todo-bar-fill"></div></div>
+          </div>
+          <div class="stat-box" id="sbLast">
+            <div class="sb-top"><span class="sb-label">Last Recorded Day</span><span class="sb-sub"></span></div>
+            <strong class="sb-value"></strong>
+            <div class="todo-bar-track"><div class="todo-bar-fill"></div></div>
+          </div>
+          <div class="stat-box" id="sbMonth">
+            <div class="sb-top"><span class="sb-label"></span><span class="sb-sub"></span></div>
+            <strong class="sb-value"></strong>
+            <div class="todo-bar-track"><div class="todo-bar-fill"></div></div>
+          </div>
+          <div class="stat-box" id="sbWeek">
+            <div class="sb-top"><span class="sb-label"></span><span class="sb-sub"></span></div>
+            <strong class="sb-value"></strong>
+            <div class="todo-bar-track"><div class="todo-bar-fill"></div></div>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <section class="card">
@@ -130,7 +151,7 @@
       <div class="info-body">
         <h3>Features</h3>
         <ul>
-          <li><strong>Daily To-Do List</strong>: add tasks (up to 50 characters) for any day, tick them off and remove them (with Undo). Use Prev and Next to look at earlier days. Four small boxes above the list show your stats for the day you are viewing.</li>
+          <li><strong>Daily Checklist</strong>: add tasks (up to 50 characters) for any day. Click anywhere on a task box to mark it done (glowing in its colour), or remove it (with Undo). Use Prev and Next to look at earlier days. Stat boxes beside the list show your completion rates for the day you are viewing.</li>
           <li><strong>Monthly habit grid</strong>: one row per habit, one box per day. Ticking a box fills it with the habit&rsquo;s colour. Use Prev and Next to move between months.</li>
           <li><strong>Add, Edit and Delete habits</strong>: give each habit a name (up to 30 characters) and choose its weekdays. The letters left of the name (for example M W F) show its scheduled days. Deleting a habit can be undone.</li>
           <li><strong>Rest days and locked boxes</strong>: boxes are open only on a habit&rsquo;s scheduled days. Other weekdays are faded rest days, and future days stay locked.</li>
@@ -148,16 +169,16 @@
           <dd>Ticked days divided by every scheduled day since you started (your tracking day, or the day the habit was added), up to today. Today is not held against you until you tick it.</dd>
           <dt>Your Target Progress</dt>
           <dd>Type a number of days (1 to 365, default 21) and press Go. Each bar shows ticked days divided by the days scheduled in your last that-many days, up to today. For an everyday habit with a 21-day target, 18 ticked days score 18 &divide; 21 = 85.7%. Rest days aren&rsquo;t counted, and days before your start (the tracking day, or the day the habit was added) count as not done. The window moves forward each day, so older ticks drop out of it.</dd>
-          <dt>To-Do Stats: day box</dt>
+          <dt>Checklist Stats: day box</dt>
           <dd>The day you are viewing (&ldquo;Today&rdquo; or its date): ticked tasks &divide; tasks on that day. 3 tasks with 1 ticked is 33.3%.</dd>
-          <dt>To-Do Stats: last recorded</dt>
+          <dt>Checklist Stats: last recorded</dt>
           <dd>The most recent day before the one you are viewing on which you added at least one task, with its date, task count and completion rate.</dd>
-          <dt>To-Do Stats: month</dt>
+          <dt>Checklist Stats: month</dt>
           <dd>Ticked tasks &divide; all tasks recorded in the month of the day you are viewing, plus how many days they cover. Days with no tasks are not counted, and days after today never are.</dd>
-          <dt>To-Do Stats: week</dt>
+          <dt>Checklist Stats: week</dt>
           <dd>The same for the week of the day you are viewing. Week 1 is days 1&ndash;7 of the month, Week 2 is days 8&ndash;14, and so on, the same as the habit charts.</dd>
           <dt>A dash (&ndash;) on a bar</dt>
-          <dd>There is nothing to measure yet: no scheduled days in that period, tracking has not started, or (for to-do stats) no tasks were recorded.</dd>
+          <dd>There is nothing to measure yet: no scheduled days in that period, tracking has not started, or (for checklist stats) no tasks were recorded.</dd>
         </dl>
       </div>
       <div class="dialog-actions">

@@ -97,7 +97,7 @@ function renderGrid(c) {
 
   /* Two tables side by side: habit names stay put on the left, the day boxes scroll sideways on the right.
      Rows line up because both tables use the same fixed row heights (.r-wk / .r-day / .r-habit). */
-  let names = '<tr class="r-wk"><th class="sub-heading">Habits</th></tr><tr class="r-day"><th></th></tr>';
+  let names = '<tr class="r-wk"><th class="sub-heading" aria-label="Habits"></th></tr><tr class="r-day"><th></th></tr>';
   let html = '<tr class="r-wk">';
   for (let w = 0; w < weeks; w++) html += `<th class="wk wstart" colspan="${Math.min(7, c.n - w * 7)}">Week ${w + 1}</th>`;
   html += '</tr><tr class="r-day">' + days.map((d) => {
